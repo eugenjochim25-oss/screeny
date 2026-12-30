@@ -1,0 +1,107 @@
+# Helius copy-trading stack — example section for `data/config.toml`
+#
+# Copy this block into the `[helius]` section of your `config.toml`. Every key
+# below is also editable from the dashboard (Settings -> Copy Trading -> Helius),
+# where the same values are validated before they are saved.
+#
+# Plan assumptions: Helius Developer ($49/month, 10M credits, 50 RPC req/s).
+# The profile below is sized for that plan and for a host in the EU.
+
+[helius]
+enabled = true
+# Keep the key out of version control; the dashboard stores it in config.toml,
+# which lives in the platform app-data directory, not in this repository.
+api_key = "YOUR-HELIUS-API-KEY"
+
+# All three streams are opened against the beta endpoint: it is the only one
+# that carries preconfirmations.
+ws_endpoint = "wss://beta.helius-rpc.com"
+
+# Optional extra wallets whose swaps are copied. The wallets named by the
+# active copy tasks in the dashboard are always watched, so this list is only
+# for wallets without a copy task of their own. Every wallet goes into ONE
+# subscription: Helius bills a 300-credit slot minimum per subscription, so one
+# per wallet would multiply that cost for no latency gain.
+# watched_wallets = [
+#     "WALLET_ONE_PUBKEY",
+#     "WALLET_TWO_PUBKEY",
+# ]
+
+# --- Detection layer -------------------------------------------------------
+# preconf is the fastest signal, preprocessed is the first fallback, and
+# LaserStream reconciles whatever the first two missed.
+preconf_enabled = true
+include_bam = true
+preprocessed_enabled = true
+laserstream_enabled = true
+# Slot lifecycle events (bank_created / bank_frozen). They cost no credits and
+# drive the live slot clock: the kill switch, the rebroadcast timing and the
+# latency telemetry read it.
+include_slot_status = true
+
+# The receive loops never await the copy worker: a full queue drops frames.
+# Helius disconnects a client that lets more than 4000 frames back up, so the
+# queue is deliberately large and the drop is counted.
+signal_queue_capacity = 4096
+dedupe_ttl_secs = 120
+dedupe_capacity = 8192
+# Helius drops a socket silent for ten minutes; 30 s is far below that and
+# costs nothing.
+keepalive_ping_secs = 30
+
+# --- Execution layer: Helius Sender ----------------------------------------
+# Frankfurt is the EU default. Other regions: ams, lon, ewr, slc, sgp, tyo.
+sender_region = "fra"
+# MEV protection routes through the protected path; leave off for pure speed
+# unless you are copying into a sandwich-prone pool.
+sender_mev_protect = false
+# swqos_only drops the tip floor to 0.000005 SOL but gives up the dual route.
+sender_swqos_only = false
+# Default tip: 0.003 SOL (3_000_000 lamports). Sender's dual-route minimum is
+# 0.001 SOL; a higher tip buys inclusion under congestion.
+sender_tip_lamports = 3000000
+# Fixed compute budget: the hot path never simulates, so the limit must be
+# generous enough for the venue. 200k covers Raydium/Meteora; Pump.fun fits in
+# 110k if you want a tighter limit.
+sender_compute_unit_limit = 200000
+# 200k * 50000 / 1e6 = 10000 lamports of priority fee, above the 5000 floor.
+sender_compute_unit_price = 50000
+sender_rebroadcast_ms = 400
+sender_max_attempts = 2
+sender_warm_interval_ms = 3000
+
+# --- Zero-RPC caches -------------------------------------------------------
+# The copy transaction never fetches either value on the hot path.
+# A blockhash stays valid for 60-90 s and the fee estimate moves with
+# congestion, so both polls are seconds, not slots: a 500 ms blockhash poll
+# alone would burn over half the Developer plan credits in a month.
+blockhash_poll_ms = 5000
+priority_fee_poll_ms = 10000
+priority_fee_level = "High"
+
+# --- Safety ----------------------------------------------------------------
+# A preconfirmation is only worth acting on while the target is still ahead.
+max_slot_lag = 2
+max_processing_ms = 250
+# The most a copy-buy may pay over the target's own fill, in percent. The
+# target is already out of the pool when the copy arrives; paying far over its
+# price loses before the position is open. A copy that would enter higher is
+# skipped, and the wallet watcher stands down with it.
+max_entry_premium_pct = 15.0
+# A BAM or preprocessed copy whose target transaction failed would open a
+# position the target never opened; exit it instead of holding it.
+auto_exit_on_target_fail = true
+
+# --- Copy routing -----------------------------------------------------------
+# When no native venue builder fits the target's swap (a CPI route, an
+# aggregator, an unknown program), the copy goes through the configured swap
+# routers (Jupiter, Raptor) and is submitted through Sender all the same.
+allow_router_fallback = true
+
+# --- Credit protection -----------------------------------------------------
+# Pure copy-bot mode: no screener discovery and no 500 ms pool polling for
+# tokens that are not held. Pools of held positions keep being priced, so
+# stop-loss and trailing-stop still work. This is the profile to run when the
+# bot only copies.
+pure_copy_mode = true
+credit_usage_logging = true

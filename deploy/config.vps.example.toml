@@ -1,0 +1,45 @@
+# ScreenerBot configuration for a headless Linux VPS - TEMPLATE.
+#
+# Copy to /var/lib/screenerbot/data/config.toml (mode 0600) and replace every
+# placeholder. Fields not listed here keep their built-in defaults.
+#
+# Never commit the filled-in copy: it holds the encrypted wallet key and the
+# Helius API key.
+
+[webserver]
+# Loopback only. Reach the dashboard through an SSH tunnel, never directly.
+host = "127.0.0.1"
+port = 8080
+
+[helius]
+enabled = true
+# Placeholder. Set the real key from the dashboard or by editing this file
+# while the service is stopped, then rotate the old key in the Helius panel.
+api_key = "YOUR-HELIUS-API-KEY"
+# Frankfurt; the EU default for a German VPS. Other regions: ams, lon, ewr,
+# slc, sgp, tyo.
+sender_region = "fra"
+# 0.003 SOL tip.
+sender_tip_lamports = 3000000
+# No screener discovery, no pool polling for tokens that are not held.
+pure_copy_mode = true
+credit_usage_logging = true
+# --- Detection layer -------------------------------------------------------
+# preconf is the fastest signal, preprocessed is the first fallback, and
+# LaserStream reconciles whatever the first two missed.
+preconf_enabled = true
+include_bam = true
+preprocessed_enabled = true
+laserstream_enabled = true
+
+[events]
+# Filtering samples were the main driver of events.db growth. Keep them off;
+# the automatic retention below still trims whatever else is recorded.
+record_filtering = false
+
+[storage_retention]
+# Deletes events and stale backup or rotated-log files older than 24 hours,
+# then releases the freed SQLite pages.
+enabled = true
+retention_hours = 24
+cleanup_interval_minutes = 60

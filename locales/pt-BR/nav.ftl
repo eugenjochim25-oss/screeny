@@ -1,0 +1,33 @@
+nav-home = Início
+nav-assistant = Assistente
+nav-positions = Posições
+nav-tokens = Tokens
+nav-filtering = Filtragem
+nav-trader = Auto Trader
+nav-copy = Copy Trading
+nav-perps = Perps
+nav-wallets = Carteiras
+nav-transactions = Transações
+nav-services = Serviços
+nav-events = Eventos
+nav-config = Config
+nav-setup = Configuração inicial
+
+nav-page-title-home = Início
+nav-page-title-assistant = Assistente
+nav-page-title-positions = Posições
+nav-page-title-tokens = Tokens
+nav-page-title-filtering = Filtragem
+nav-page-title-trader = Auto Trader
+nav-page-title-copy = Copy Trading
+nav-page-title-perps = Copy Trading de Perps
+nav-page-title-wallets = Carteiras
+nav-page-title-transactions = Transações
+nav-page-title-services = Serviços
+nav-page-title-events = Eventos
+nav-page-title-config = Config
+nav-page-title-initialization = Configuração inicial
+nav-page-title-login = Login
+
+nav-migration = Migração
+nav-page-title-migration = Painel de Migração

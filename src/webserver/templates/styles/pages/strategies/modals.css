@@ -1,0 +1,205 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* ==========================================================================
+   Condition catalog dialog - size and body only; overlay, box, header and close
+   button are .modal-overlay / .modal-dialog / .modal-header in components.css.
+   A category rail on the start side, the search and the condition buttons beside it.
+   ========================================================================== */
+
+.modal-dialog.condition-catalog-content {
+  max-width: 860px;
+  height: min(640px, 85vh);
+}
+
+.modal-body.condition-catalog-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  overflow: hidden;
+}
+
+.catalog-rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  flex: 0 0 200px;
+  overflow-y: auto;
+}
+
+.catalog-category {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  min-height: 36px;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: none;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+.catalog-category:hover {
+  background: var(--hover-color);
+  color: var(--text-color);
+}
+
+.catalog-category[aria-pressed="true"] {
+  background: var(--primary-alpha-10);
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+.catalog-category-count {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.catalog-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.catalog-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.catalog-empty {
+  padding: var(--spacing-lg);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Rows keep their content height: the scrolling list never shrinks them. */
+.catalog-entry {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  color: var(--text-color);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+}
+
+.catalog-entry:hover:not(:disabled) {
+  border-color: var(--primary-color);
+}
+
+.catalog-entry:disabled {
+  cursor: not-allowed;
+}
+
+.catalog-entry:disabled > :not(.catalog-entry-tag) {
+  opacity: 0.55;
+}
+
+/* A condition glyph is bare: size and colour only. */
+.catalog-entry-glyph {
+  flex-shrink: 0;
+  width: 24px;
+  margin-block-start: 2px;
+  font-size: 20px;
+  line-height: 1;
+  text-align: center;
+  color: var(--primary-color);
+}
+
+.catalog-entry-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.catalog-entry-name {
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+}
+
+.catalog-entry-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.catalog-entry-note {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--warning-color);
+}
+
+.catalog-entry-tag {
+  flex-shrink: 0;
+  padding: 2px var(--spacing-sm);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Search: the shared .search-wrapper field, its clear control inside the box. */
+.catalog-search input {
+  flex: 1;
+}
+
+@media (width <= 720px) {
+  .modal-dialog.condition-catalog-content {
+    max-width: none;
+    height: 90vh;
+  }
+
+  .modal-body.condition-catalog-body {
+    flex-direction: column;
+  }
+
+  .catalog-rail {
+    flex: 0 0 auto;
+    flex-direction: row;
+    overflow: auto hidden;
+    padding-block-end: var(--spacing-xs);
+  }
+
+  .catalog-category {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+/* ==========================================================================
+   Add-condition and add-group buttons: the shared outline button, dashed
+   ========================================================================== */
+.rule-add-btn {
+  border-style: dashed;
+}

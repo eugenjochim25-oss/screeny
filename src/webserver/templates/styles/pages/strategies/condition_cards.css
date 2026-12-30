@@ -1,0 +1,257 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* ==========================================================================
+   Rule groups and condition rows. A condition row is collapsed to one line
+   (glyph, name, parameter summary, chips, actions) and opens its parameter grid.
+   ========================================================================== */
+
+.rule-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.rule-group-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  min-height: 44px;
+}
+
+.rule-group.is-root > .rule-group-head {
+  justify-content: space-between;
+}
+
+/* A nested group is a tinted section, so its rows read as one set inside the parent. */
+.rule-group.is-nested {
+  padding: var(--spacing-sm) var(--spacing-md) var(--spacing-md);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-tertiary);
+}
+
+.rule-group.is-nested > .rule-group-head > .rule-actions {
+  margin-inline-start: auto;
+}
+
+.rule-group.is-nested.has-problem {
+  border-color: var(--error-color);
+}
+
+.rule-match-line {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.rule-match-line .custom-select {
+  min-width: 72px;
+}
+
+.rule-invert[aria-pressed="true"],
+.rule-actions .btn-icon[aria-pressed="true"] {
+  color: var(--primary-color);
+}
+
+.rule-children {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.rule-group-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+/* A switched-off group or row stays in place, dimmed; its switch stays at full strength. */
+.rule-group.is-off > .rule-children,
+.rule-group.is-off > .rule-group-head .rule-match-line,
+.rule-row.is-off :is(.rule-glyph, .rule-name, .summary-content),
+.rule-row.is-off > .rule-body {
+  opacity: 0.5;
+}
+
+/* Condition row */
+.rule-row {
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--transition-fast);
+}
+
+.rule-row:hover,
+.rule-row.is-open {
+  border-color: var(--primary-color);
+}
+
+.rule-row.has-problem,
+.rule-row.has-problem:hover {
+  border-color: var(--error-color);
+}
+
+.rule-head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-height: 44px;
+  padding-inline-end: var(--spacing-sm);
+}
+
+.rule-head-toggle {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding-block: var(--spacing-sm);
+  padding-inline: var(--spacing-md) var(--spacing-sm);
+  background: none;
+  border: none;
+  border-radius: var(--radius-lg);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.rule-head-toggle:disabled {
+  cursor: default;
+}
+
+/* A condition glyph is bare: size and colour only. */
+.rule-glyph {
+  flex-shrink: 0;
+  width: 24px;
+  font-size: 20px;
+  line-height: 1;
+  text-align: center;
+  color: var(--primary-color);
+}
+
+.rule-name {
+  flex-shrink: 0;
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  color: var(--text-color);
+}
+
+.summary-content {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-feature-settings: "tnum" 1;
+  color: var(--text-muted);
+}
+
+.rule-chips {
+  display: flex;
+  gap: var(--spacing-xs);
+  flex-shrink: 0;
+}
+
+.rule-chip {
+  padding: 2px var(--spacing-sm);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.rule-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  flex-shrink: 0;
+}
+
+.rule-actions .btn-icon,
+.rule-chevron {
+  width: 32px;
+  height: 32px;
+  font-size: 0.85rem;
+}
+
+.rule-chevron i {
+  transition: transform var(--transition-base);
+}
+
+.rule-row.is-open .rule-chevron i {
+  transform: rotate(180deg);
+}
+
+.rule-node-problem {
+  padding: 0 var(--spacing-md) var(--spacing-sm);
+  font-size: 0.8rem;
+  color: var(--error-color);
+}
+
+.rule-group > .rule-node-problem {
+  padding-inline: 0;
+}
+
+.rule-body {
+  padding: var(--spacing-md);
+  border-top: 1px solid var(--border-color);
+}
+
+/* Parameter grid */
+.param-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--spacing-md);
+}
+
+.param-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.param-field
+  label:not(.checkbox-label, :has(> input[type="checkbox"]), :has(> input[type="radio"])) {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.param-field-error {
+  font-size: 0.75rem;
+  color: var(--error-color);
+}
+
+.param-field-error:empty {
+  display: none;
+}
+
+@media (width <= 720px) {
+  .rule-head {
+    flex-wrap: wrap;
+    padding-block-end: var(--spacing-sm);
+  }
+
+  .rule-head-toggle {
+    flex-basis: 100%;
+  }
+
+  .rule-chevron {
+    display: none;
+  }
+
+  .summary-content {
+    white-space: normal;
+  }
+}

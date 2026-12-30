@@ -1,0 +1,184 @@
+{
+  "note": "Throwaway test key. Never holds funds.",
+  "private_key": "0x1aee93e5243e4bde31f122924f718662ab459a9368ebb83b6ec663597e13a332",
+  "signer": "0xd5fE18c8b5e7F51308cF5781e4c5BABfe8A70EB9",
+  "domain_type_hash": "0x8b73c3c69bb8fe3d512ecc4cf759cc79239f7b179b0ffacaa9a75d522b39400f",
+  "agent_type_hash": "0x26f05c2f7239b6983075e58321292d77b3aa173d19b27257ac96ab362570f508",
+  "vectors": [
+    {
+      "name": "order-mainnet",
+      "action": {
+        "type": "order",
+        "orders": [
+          {
+            "a": 0,
+            "b": true,
+            "p": "47000",
+            "s": "0.001",
+            "r": false,
+            "t": {
+              "limit": {
+                "tif": "Ioc"
+              }
+            }
+          }
+        ],
+        "grouping": "na"
+      },
+      "vault_address": null,
+      "nonce": 1794355200000,
+      "expires_after": null,
+      "is_mainnet": true,
+      "msgpack_hex": "83a474797065a56f72646572a66f72646572739186a16100a162c3a170a53437303030a173a5302e303031a172c2a17481a56c696d697481a3746966a3496f63a867726f7570696e67a26e61",
+      "action_hash": "0xe0fb76f1bfbc36f4e7b8a1a9e84a676a3c2d9277775304282cca5fedcd8f43e4",
+      "signature": {
+        "r": "0xe8501dc384358775777be7599cbd78b424767322b0d808806f8b550767776eb6",
+        "s": "0x1b714234327eadd4fd612d7c09135cf7702d04c2cc612e00ddd10b8c44cdad39",
+        "v": 28
+      },
+      "signer": "0xd5fE18c8b5e7F51308cF5781e4c5BABfe8A70EB9"
+    },
+    {
+      "name": "order-cloid-vault-mainnet",
+      "action": {
+        "type": "order",
+        "orders": [
+          {
+            "a": 0,
+            "b": true,
+            "p": "47000",
+            "s": "0.001",
+            "r": false,
+            "t": {
+              "limit": {
+                "tif": "Ioc"
+              }
+            },
+            "c": "0x0123456789abcdef0123456789abcdef"
+          }
+        ],
+        "grouping": "na"
+      },
+      "vault_address": "0x1234567890abcdef1234567890abcdef12345678",
+      "nonce": 1794355200001,
+      "expires_after": null,
+      "is_mainnet": true,
+      "msgpack_hex": "83a474797065a56f72646572a66f72646572739187a16100a162c3a170a53437303030a173a5302e303031a172c2a17481a56c696d697481a3746966a3496f63a163d92230783031323334353637383961626364656630313233343536373839616263646566a867726f7570696e67a26e61",
+      "action_hash": "0xb27702eb4abfafd33ae048994c0155c8fb83540ddeccbcb932944dcd3fa47708",
+      "signature": {
+        "r": "0x748647ef01a450df73298b7b9c16e4e0d38e6e7cfc71ad75a2358910c4f23ca8",
+        "s": "0x2db280560a2f64242f2bfd6ba798d741ef4422cfb7b25860b44ba993e46464d7",
+        "v": 27
+      },
+      "signer": "0xd5fE18c8b5e7F51308cF5781e4c5BABfe8A70EB9"
+    },
+    {
+      "name": "close-expires-testnet",
+      "action": {
+        "type": "order",
+        "orders": [
+          {
+            "a": 5,
+            "b": false,
+            "p": "57.83",
+            "s": "0.86",
+            "r": true,
+            "t": {
+              "limit": {
+                "tif": "Ioc"
+              }
+            }
+          }
+        ],
+        "grouping": "na"
+      },
+      "vault_address": null,
+      "nonce": 1794355200002,
+      "expires_after": 1794355260000,
+      "is_mainnet": false,
+      "msgpack_hex": "83a474797065a56f72646572a66f72646572739186a16105a162c2a170a535372e3833a173a4302e3836a172c3a17481a56c696d697481a3746966a3496f63a867726f7570696e67a26e61",
+      "action_hash": "0x8fa78e44712f8b23987b975ec1ac1a72f53868f23245af022dbe81870fc54fb5",
+      "signature": {
+        "r": "0x769cda7d44f29be0abecf4e415f257bbcc10adc1b4e4069ccb8b08f96be6681d",
+        "s": "0x5467e0a38a094ffdf462cbd5dd660de2801ebb9f445de5464b6d58b3c6114cb6",
+        "v": 28
+      },
+      "signer": "0xd5fE18c8b5e7F51308cF5781e4c5BABfe8A70EB9"
+    },
+    {
+      "name": "leverage-testnet",
+      "action": {
+        "type": "updateLeverage",
+        "asset": 5,
+        "isCross": false,
+        "leverage": 10
+      },
+      "vault_address": null,
+      "nonce": 1794355200003,
+      "expires_after": null,
+      "is_mainnet": false,
+      "msgpack_hex": "84a474797065ae7570646174654c65766572616765a5617373657405a7697343726f7373c2a86c657665726167650a",
+      "action_hash": "0x3503ddfb01f7b4ec590d36eb7077f5aefc6f7c9be25feca2833d0c302fe52fb6",
+      "signature": {
+        "r": "0x35b8eceb52128645b4de9e5006711230abdc0a6f3be483afa38ea819420a7ded",
+        "s": "0x5d66a8aa5c05961dc0accb67f3a143f60c472092c83acb43e0f8fe7cba5ac233",
+        "v": 27
+      },
+      "signer": "0xd5fE18c8b5e7F51308cF5781e4c5BABfe8A70EB9"
+    },
+    {
+      "name": "order-hip3-large-nonce",
+      "action": {
+        "type": "order",
+        "orders": [
+          {
+            "a": 110000,
+            "b": true,
+            "p": "5999.5",
+            "s": "1.5",
+            "r": false,
+            "t": {
+              "limit": {
+                "tif": "Ioc"
+              }
+            }
+          }
+        ],
+        "grouping": "na"
+      },
+      "vault_address": null,
+      "nonce": 18446744073709551615,
+      "expires_after": null,
+      "is_mainnet": true,
+      "msgpack_hex": "83a474797065a56f72646572a66f72646572739186a161ce0001adb0a162c3a170a6353939392e35a173a3312e35a172c2a17481a56c696d697481a3746966a3496f63a867726f7570696e67a26e61",
+      "action_hash": "0xa77a9ee15e2f47a99c3fe810d9da88cd197b968f0ae6a30d9dc83cf0572f7150",
+      "signature": {
+        "r": "0xf7f395f823bd3a8219aaf1e8d5df1eba00886db29a19b71b697f2d2b77526c89",
+        "s": "0x82d7578aa0603608b8d12c30b98b913a56bb490ff534dc27fbfce22cdbbd877",
+        "v": 27
+      },
+      "signer": "0xd5fE18c8b5e7F51308cF5781e4c5BABfe8A70EB9"
+    },
+    {
+      "name": "leverage-vault-mainnet",
+      "action": {
+        "type": "updateLeverage",
+        "asset": 1,
+        "isCross": false,
+        "leverage": 20
+      },
+      "vault_address": "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd",
+      "nonce": 1794355200004,
+      "expires_after": 1794355260000,
+      "is_mainnet": true,
+      "msgpack_hex": "84a474797065ae7570646174654c65766572616765a5617373657401a7697343726f7373c2a86c6576657261676514",
+      "action_hash": "0xfd3b64520366608e31a65253fcead88b0a8288289012329db0d006bf72c6d297",
+      "signature": {
+        "r": "0xea851a7c4bfb7f2fdc7516d6607032e78a96a5a33ebcb9341bb72827dcff0449",
+        "s": "0x4d368a582dcc59b3518794ef4e7249aa2db1ab41a05ca0d2025a83779ce4fbd1",
+        "v": 27
+      },
+      "signer": "0xd5fE18c8b5e7F51308cF5781e4c5BABfe8A70EB9"
+    }
+  ]
+}

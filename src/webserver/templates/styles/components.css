@@ -1,0 +1,1233 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* Shared components -------------------------------------------------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.badge--pool {
+  background: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+}
+
+.badge--ohlcv {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.badge--position {
+  background: #fde68a;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.badge--blacklisted {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+/* Every state badge carries one weight: a faint tint of its state colour behind
+   text in that colour, so no state outweighs the row it sits in. */
+.badge.online,
+.badge.success {
+  background: var(--success-alpha-10);
+  color: var(--semantic-success-text);
+}
+
+.badge.loading {
+  --pulse-to: 0.7;
+
+  background: var(--warning-alpha-10);
+  color: var(--semantic-warning-text);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.badge.error {
+  background: var(--danger-alpha-10);
+  color: var(--semantic-error-text);
+}
+
+.badge.warning {
+  background: var(--warning-alpha-10);
+  color: var(--semantic-warning-text);
+}
+
+.badge.info {
+  background: var(--primary-alpha-10);
+  color: var(--semantic-info-text);
+}
+
+.badge.secondary {
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+/* A badge that is also the control removing what it names (the blacklist badge in token
+   details): the badge's own shape as a button, ending in a bare close glyph. */
+button.badge {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button.badge:hover,
+button.badge:focus-visible {
+  filter: brightness(1.15);
+}
+
+/* The paper or live mode of a task or strategy (`tradingModeMarker`): Paper is a bare
+   glyph inline with its label in the label's colour, Live is the label alone. */
+.mode-marker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.security-score {
+  font-weight: 600;
+  color: #64748b;
+}
+
+.security-score--elite {
+  color: #16a34a;
+}
+
+.security-score--high {
+  color: #22c55e;
+}
+
+.security-score--medium {
+  color: #f59e0b;
+}
+
+.security-score--low {
+  color: #ef4444;
+}
+
+.security-score--baseline {
+  color: #64748b;
+}
+
+.progress-bar {
+  height: var(--spacing-sm);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin-top: var(--spacing-sm);
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(
+    var(--to-inline-end),
+    var(--primary-color) 0%,
+    var(--primary-color-dark) 100%
+  );
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn {
+  /* Flex base so an icon + label sit centered with consistent spacing.
+     Without this, `.btn`s with a leading <i> icon align the icon to the text
+     baseline (visibly high) and have no gap — the reason page CSS kept
+     re-declaring inline-flex per button. gap uses em so it scales with each
+     size variant (.btn-xs/.btn-sm/.btn-lg). */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: var(--control-height);
+  padding: var(--spacing-xs) var(--spacing-md);
+  border: none;
+  border-radius: var(--radius-md);
+
+  /* A `.btn` with no variant is the neutral button, never the browser's own grey
+     control; every variant below replaces this skin. */
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 0.85em;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: all var(--transition-normal);
+}
+
+/* `display:inline-flex` above outranks the bare [hidden] attribute, so a
+   button a page hides by its `hidden` property needs this. */
+.btn[hidden] {
+  display: none;
+}
+
+.btn-primary {
+  background: var(--button-primary-bg);
+  color: var(--text-on-fill);
+}
+
+.btn-primary:hover {
+  background: var(--button-primary-hover);
+}
+
+.btn-success {
+  background: var(--badge-online);
+  color: var(--text-on-fill);
+}
+
+.btn-success:hover {
+  background: #059669;
+}
+
+/* Secondary button - subtle background */
+.btn-secondary {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--text-secondary);
+}
+
+/* Warning button - amber/orange */
+.btn-warning {
+  background: var(--warning-color);
+  color: var(--text-on-fill);
+}
+
+.btn-warning:hover {
+  background: var(--warning-color-dark);
+}
+
+/* Danger button - red */
+.btn-danger {
+  background: var(--error-color);
+  color: var(--text-on-fill);
+}
+
+.btn-danger:hover {
+  background: var(--error-color-dark);
+}
+
+/* Outline button - transparent with border */
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+}
+
+.btn-outline:hover {
+  border-color: var(--link-color);
+  color: var(--link-color);
+  background: var(--primary-alpha-5);
+}
+
+/* Ghost button - no background until hover */
+.btn-ghost {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+}
+
+.btn-ghost:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+}
+
+/* Button sizes. `.btn-sm` changes type and padding at the shared control height;
+   `.btn-xs` is the inline density inside text and dense rows. */
+.btn-xs {
+  min-height: 0;
+  padding: 2px 6px;
+  font-size: 0.75rem;
+}
+
+.btn-sm {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-size: 0.8125rem;
+}
+
+.btn-lg {
+  padding: var(--spacing-sm) var(--spacing-lg);
+  font-size: 1rem;
+}
+
+/* Icon-only button: a bare glyph in a square hit area. Size and colour are its only
+   styling; hover and the semantic variants change the glyph colour alone. */
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.btn-icon:hover {
+  color: var(--text-primary);
+}
+
+.btn-icon:active {
+  transform: scale(0.95);
+}
+
+.btn-icon.btn-icon-sm {
+  width: 24px;
+  height: 24px;
+  font-size: 0.8rem;
+}
+
+.btn-icon.btn-icon-lg {
+  width: 40px;
+  height: 40px;
+  font-size: 1.1rem;
+}
+
+.btn-icon.danger:hover {
+  color: var(--error-color);
+}
+
+.btn-icon.success:hover {
+  color: var(--success-color);
+}
+
+.btn-icon.primary:hover {
+  color: var(--primary-color);
+}
+
+/* Disabled: one state for every variant, never redeclared by a page. The label and
+   glyph turn muted and a filled variant drops to the neutral surface, so a disabled
+   action never wears the colour of the action it would be. It stays at full opacity
+   and keeps pointer events, so its title can explain why it is unavailable. */
+.btn:disabled,
+.btn:disabled:hover,
+.btn-icon:disabled,
+.btn-icon:disabled:hover {
+  color: var(--text-muted);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn:is(.btn-primary, .btn-success, .btn-warning, .btn-danger):disabled {
+  background: var(--bg-secondary);
+  box-shadow: none;
+}
+
+.btn:is(.btn-secondary, .btn-outline):disabled {
+  border-color: var(--border-color);
+}
+
+.btn-secondary:disabled {
+  background: var(--bg-secondary);
+}
+
+.btn:is(.btn-outline, .btn-ghost):disabled {
+  background: transparent;
+}
+
+.loading-text {
+  color: var(--badge-loading);
+  font-style: italic;
+}
+
+/* =============================================================================
+   Loading Spinner Component (centralized)
+   Single source for the app's inline/blocking spinner. Base = centered column
+   (spinner above optional text). Modifiers: .small (compact), .inline (row).
+   Built on the shared `spin` keyframe in foundation.css — no per-file keyframes.
+   ============================================================================= */
+.loading-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 200px;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.loading-spinner::before {
+  content: "";
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--border-color);
+  border-top-color: var(--primary-color);
+  border-radius: var(--radius-full);
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+/* Compact variant — for table/panel areas, not full dialog bodies */
+.loading-spinner.small {
+  min-height: 0;
+  gap: 8px;
+  padding: 24px 0;
+}
+
+.loading-spinner.small::before {
+  width: 20px;
+  height: 20px;
+}
+
+/* Inline variant — spinner + text on one row (e.g. status lines, buttons).
+   The circle scales with the row's font size so it reads as part of the line. */
+.loading-spinner.inline {
+  flex-direction: row;
+  min-height: 0;
+  gap: 8px;
+}
+
+.loading-spinner.inline::before {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner::before {
+    animation-duration: 1.6s;
+  }
+}
+
+/* A settings surface whose master switch is off: one plain line says so and the
+   labels of its fields are muted; a control governed by a switch beside it (Stop Loss
+   "Sell Part First" over the part it sells) is muted while that switch is off. Every
+   field stays editable, since its value applies the moment the switch goes back on:
+   never `disabled`, never `pointer-events: none`. The Filtering source tabs and the
+   Auto Trader rule cards share it. */
+.config-off-note {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--warning-color);
+}
+
+.config-field--inactive .config-field-label,
+.config-group--inactive .config-label,
+.config-control--inactive {
+  opacity: 0.55;
+}
+
+/* The one notice (ui/notice.js): guidance, a caution or a failure beside content that
+   still renders. A bare glyph inline with the title, the message under it, at most
+   one action; the variant tones the surface and the glyph, never a border, a bar or
+   a tile, so a notice above a table or a panel never reads as a card of its own. */
+.notice {
+  --notice-tone: var(--semantic-info-text);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+}
+
+.notice[hidden] {
+  display: none;
+}
+
+.notice[data-variant="warning"] {
+  --notice-tone: var(--semantic-warning-text);
+
+  background: var(--warning-alpha-10);
+}
+
+.notice[data-variant="error"] {
+  --notice-tone: var(--semantic-error-text);
+
+  background: var(--danger-alpha-10);
+}
+
+.notice[data-variant="success"] {
+  --notice-tone: var(--semantic-success-text);
+
+  background: var(--success-alpha-10);
+}
+
+.notice-heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-sm);
+  min-width: 0;
+}
+
+.notice-icon {
+  flex: none;
+  color: var(--notice-tone, var(--text-secondary));
+}
+
+.notice-icon:has(+ .notice-message) {
+  font-size: var(--font-size-sm);
+}
+
+.notice-title {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.notice-message {
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+
+  /* A program error or an address in the text wraps instead of widening the notice. */
+  overflow-wrap: anywhere;
+}
+
+/* The close glyph ends the heading row, whatever the title's length. */
+.notice-dismiss {
+  align-self: center;
+  margin-inline-start: auto;
+}
+
+.notice-extra {
+  min-width: 0;
+  margin-top: var(--spacing-xs);
+}
+
+.notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-xs);
+}
+
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-lg);
+  background: rgb(0, 0, 0, 0.6);
+  z-index: var(--z-dialog);
+  backdrop-filter: blur(4px);
+}
+
+.modal-overlay.hidden,
+.modal-overlay[hidden] {
+  display: none;
+}
+
+.modal-dialog {
+  --scale-from: 0.96;
+
+  width: 100%;
+  max-width: 900px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgb(0, 0, 0, 0.3);
+  animation: scaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-dialog {
+    animation: none;
+  }
+}
+
+.modal-dialog.modal-sm {
+  max-width: 480px;
+}
+
+.modal-dialog.modal-lg {
+  max-width: 760px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-card);
+}
+
+/* The header owns its title, whatever element carries it. Left to the UA the
+   heading keeps its own font-size - h2 1.5em, h3 1.17em - so two dialogs of
+   the same family had different title sizes, and an inline <i> sat on the
+   text baseline instead of beside it. Two pages had each written their own
+   copy of this rule for the heading they happened to use. :where() keeps the
+   specificity at zero so a dialog that owns its title still wins with a
+   plain class. */
+.modal-header > :where(h1, h2, h3, h4, h5, h6, .modal-title) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+/* Bare glyph, optically sized to the title; line-height: 1 so the icon's own
+   box cannot re-introduce header height. */
+.modal-header > :where(h1, h2, h3, h4, h5, h6, .modal-title) > i {
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--primary-color);
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-base);
+}
+
+.modal-close:hover {
+  color: var(--text-primary);
+}
+
+.modal-close i {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* The body takes whatever the header and footer leave: the dialog is already a
+   flex column with its own max-height, so a `calc(90vh - 140px)` guess at the
+   chrome's height (it was wrong the moment the header changed) has nothing to
+   do here. min-height: 0 is what lets it actually shrink and scroll. */
+.modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--spacing-lg);
+  overflow-y: auto;
+}
+
+@media (width <= 600px) {
+  .modal-overlay {
+    padding: 0;
+  }
+
+  .modal-dialog {
+    max-height: 100vh;
+    border-radius: 0;
+  }
+}
+
+.modal-tabs {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-lg);
+  border-bottom: 2px solid var(--border-color);
+}
+
+.modal-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 0.95em;
+  font-weight: 500;
+  transition: all var(--transition-base);
+}
+
+.modal-tab:hover {
+  color: var(--text-primary);
+  background: var(--bg-card-hover);
+}
+
+.modal-tab.active {
+  color: var(--link-color);
+  border-bottom-color: var(--link-color);
+}
+
+.modal-tab-content {
+  display: none;
+}
+
+.modal-tab-content.active {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-card);
+}
+
+.debug-section {
+  margin-bottom: var(--spacing-lg);
+}
+
+.debug-section-title {
+  font-size: 1.1em;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-md);
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.debug-row {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--spacing-sm) 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.debug-row:last-child {
+  border-bottom: none;
+}
+
+.debug-label {
+  font-weight: 500;
+  color: var(--text-secondary);
+  flex: 0 0 40%;
+}
+
+.debug-value {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  flex: 1;
+  text-align: end;
+  word-break: break-all;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+}
+
+.debug-value-text {
+  flex: 1;
+  text-align: end;
+}
+
+.copy-btn-small {
+  background: var(--bg-card-hover);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 2px var(--spacing-xs);
+  font-size: 0.75em;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all var(--transition-base);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.copy-btn-small:hover {
+  background: var(--link-color);
+  color: var(--text-on-fill);
+  border-color: var(--link-color);
+}
+
+.scroll-guard-row .scroll-guard-cell {
+  padding: var(--spacing-md) var(--spacing-md);
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.85em;
+  pointer-events: none;
+}
+
+.scroll-guard-cell.loading {
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+/* Status Cards ---------------------------------------------------- */
+
+/* Status Card: For displaying update status, system states, etc. */
+.status-card {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-base);
+}
+
+.status-card:hover {
+  border-color: var(--link-color);
+  box-shadow: 0 2px 8px var(--shadow-sm);
+}
+
+.status-card-icon {
+  font-size: 1.8rem;
+  flex-shrink: 0;
+}
+
+.status-card-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.status-card-title {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-xs);
+}
+
+.status-card-description {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* Status Card Variants */
+.status-card.status-success .status-card-icon {
+  color: var(--success-color);
+}
+
+.status-card.status-warning .status-card-icon {
+  color: var(--warning-color);
+}
+
+.status-card.status-danger .status-card-icon,
+.status-card.status-error .status-card-icon {
+  color: var(--error-color);
+}
+
+.status-card.status-info .status-card-icon {
+  color: var(--link-color);
+}
+
+.status-card.status-current .status-card-icon {
+  color: var(--success-color);
+}
+
+.status-card.status-available .status-card-icon {
+  color: var(--link-color);
+}
+
+.status-card.status-downloading .status-card-icon {
+  color: var(--warning-color);
+}
+
+.status-card.status-complete .status-card-icon {
+  color: var(--success-color);
+}
+
+/* Metric Cards ---------------------------------------------------- */
+
+/* Metric Card: the one stat card of every page. Label, value and detail stack from the
+   top edge at the inline start, so the labels and values of a row line up whatever the
+   detail lines below them hold. Only the value takes a colour, and only for a signed
+   amount. */
+.metric-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md);
+  text-align: start;
+  transition:
+    border-color var(--transition-base),
+    background-color var(--transition-base);
+}
+
+.metric-card:hover {
+  border-color: var(--primary-alpha-30);
+  background: var(--bg-card-hover);
+}
+
+.metric-label {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--spacing-xs);
+  font-weight: 600;
+}
+
+.metric-value {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+  font-family: var(--font-data);
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  overflow-wrap: anywhere;
+}
+
+/* A value that reads as one figure (a pair such as "+3.5% / -24.4%") never wraps:
+   split across two lines it reads as two numbers. Its card is a size container, so
+   100cqi is the width the grid track gives the value, and the font is that width
+   over the glyph count the script sets in
+   `--metric-value-chars`, between a 10px floor (a German "+150,0 % / -45,2 %" in
+   the narrowest stats track) and the card's value size. The data font advances
+   0.6em per glyph. A renderer without subpixel text positioning (Chromium on
+   Linux) hints at a whole-pixel size and snaps every advance to a whole pixel,
+   which makes a glyph up to 0.8px wider (0.6 x 0.5px size rounding plus 0.5px
+   advance rounding), so each glyph reserves 0.8px before the font is sized. */
+.metric-card:has(> .metric-value-fit) {
+  container-type: inline-size;
+}
+
+.metric-value-fit {
+  --metric-value-glyphs: var(--metric-value-chars, 12);
+
+  overflow-wrap: normal;
+  white-space: nowrap;
+  font-size: clamp(
+    0.625rem,
+    (100cqi - var(--metric-value-glyphs) * 0.8px) / (var(--metric-value-glyphs) * 0.6),
+    var(--font-size-lg)
+  );
+}
+
+.metric-detail {
+  margin-top: var(--spacing-xs);
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+/* Only a signed amount takes a colour, by its sign as shown (`signedTone`). */
+.metric-value.positive {
+  color: var(--success-color);
+}
+
+.metric-value.negative {
+  color: var(--error-color);
+}
+
+/* The row of stat cards. A page that needs a fixed column count sets
+   `--metric-grid-template: repeat(N, minmax(0, 1fr))` on its own container. */
+.metric-grid {
+  display: grid;
+  grid-template-columns: var(--metric-grid-template, repeat(auto-fit, minmax(190px, 1fr)));
+  gap: var(--spacing-sm);
+}
+
+/* A stat row inside a sheet: flat cells whose hairlines are the grid gap showing the
+   border colour, between cells only. The page picks a column count that divides its
+   cell count, because an empty track would show as a block of that colour. */
+.metric-grid[data-surface="sheet"] {
+  gap: 1px;
+  background: var(--border-color);
+}
+
+.metric-grid[data-surface="sheet"] > .metric-card,
+.metric-grid[data-surface="sheet"] > .metric-card:hover {
+  border: 0;
+  border-radius: 0;
+  background: var(--bg-card);
+}
+
+/* Image Lightbox -------------------------------------------------- */
+
+.clickable-logo {
+  cursor: zoom-in;
+  transition:
+    filter 160ms ease,
+    transform 160ms ease;
+}
+
+.clickable-logo:hover {
+  filter: brightness(1.08);
+  transform: scale(1.12);
+}
+
+.clickable-logo:active {
+  transform: scale(0.94);
+}
+
+/* Generic stat label/value utilities (used by various stat blocks, e.g. the AI
+   cache stats). Kept global — several components rely on the bare classes. */
+.stat-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.stat-value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-family: var(--font-data);
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  line-height: 1.2;
+}
+
+/* Image lightbox — minimal, image-focused viewer (token logos / banners).
+   The image floats on a dark blurred backdrop with floating save/close controls
+   and one subtle caption line; no heavy header/footer chrome. */
+.image-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+  pointer-events: none;
+}
+
+.image-lightbox.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.image-lightbox[data-state="closing"] {
+  transition-duration: 140ms;
+}
+
+.image-lightbox[data-state="closing"] .lightbox-backdrop {
+  backdrop-filter: none;
+}
+
+.lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(0, 0, 0, 0.9);
+  backdrop-filter: blur(12px) saturate(0.7);
+  cursor: zoom-out;
+}
+
+.lightbox-stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  filter: drop-shadow(0 1.6rem 2.5rem rgb(0, 0, 0, 0.62));
+  transform: perspective(900px) rotateX(1.5deg) translateY(-0.35rem);
+  animation: lightbox-image-in 260ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  will-change: transform, opacity;
+}
+
+.image-lightbox[data-state="closing"] .lightbox-stage {
+  animation: lightbox-image-out 140ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@keyframes lightbox-image-in {
+  from {
+    transform: perspective(900px) rotateX(4deg) translateY(0.8rem) scale(0.94);
+    opacity: 0;
+  }
+
+  to {
+    transform: perspective(900px) rotateX(1.5deg) translateY(-0.35rem) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes lightbox-image-out {
+  from {
+    transform: perspective(900px) rotateX(1.5deg) translateY(-0.35rem) scale(1);
+    opacity: 1;
+  }
+
+  to {
+    transform: perspective(900px) rotateX(3deg) translateY(0.3rem) scale(0.96);
+    opacity: 0;
+  }
+}
+
+/* Floating controls pinned to the viewport corner so they always sit on the
+   dark backdrop (never over the white image panel) → consistent contrast in
+   both themes. */
+.lightbox-toolbar {
+  position: fixed;
+  top: 18px;
+  inset-inline-end: 18px;
+  display: flex;
+  gap: 10px;
+  z-index: 3;
+}
+
+.lightbox-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-full);
+  background: rgb(20, 22, 28, 0.72);
+  border: 1px solid rgb(255, 255, 255, 0.22);
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-base);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 16px rgb(0, 0, 0, 0.4);
+}
+
+.lightbox-btn:hover {
+  background: rgb(40, 44, 54, 0.9);
+  border-color: rgb(255, 255, 255, 0.4);
+  transform: scale(1.08);
+}
+
+.lightbox-save:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.lightbox-btn:active {
+  transform: scale(0.94);
+}
+
+.lightbox-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* The media itself is the frame: logos keep their configured shape and banners
+   retain their native 3:1 geometry instead of being letterboxed in a square. */
+.lightbox-image-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: min(88vw, 72rem);
+  max-height: calc(100vh - 11rem);
+}
+
+.lightbox-image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(88vw, 72rem);
+  max-height: calc(100vh - 11rem);
+  border-radius: var(--radius-xl);
+  object-fit: contain;
+  cursor: zoom-out;
+  transition: transform 70ms ease-out;
+  touch-action: none;
+  user-select: none;
+}
+
+.lightbox-stage[data-media-type="logo"] .lightbox-image-wrapper,
+.lightbox-stage[data-media-type="logo"] .lightbox-image {
+  max-width: min(72vw, 36rem);
+  max-height: min(calc(100vh - 11rem), 36rem);
+}
+
+.lightbox-stage[data-media-type="logo"] .lightbox-image {
+  border-radius: var(--token-logo-radius);
+}
+
+.lightbox-stage[data-media-type="banner"] .lightbox-image {
+  aspect-ratio: 3 / 1;
+}
+
+.lightbox-image[data-dragging="true"] {
+  cursor: grabbing;
+  transition: none;
+}
+
+/* Minimal single-line caption on the dark backdrop → fixed light colors */
+.lightbox-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  text-align: center;
+  max-width: 100%;
+}
+
+.lightbox-caption-symbol {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+
+.lightbox-caption-name {
+  font-size: 0.9rem;
+  color: rgb(255, 255, 255, 0.6);
+  font-weight: 500;
+}
+
+.lightbox-caption-meta {
+  width: 100%;
+  font-size: 0.75rem;
+  color: rgb(255, 255, 255, 0.45);
+  font-family: var(--font-data);
+}
+
+/* Responsive adjustments */
+@media (width <= 768px) {
+  .lightbox-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .lightbox-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-lightbox,
+  .image-lightbox[data-state="closing"],
+  .lightbox-stage,
+  .image-lightbox[data-state="closing"] .lightbox-stage {
+    animation-duration: 1ms;
+    transition-duration: 1ms;
+  }
+
+  .clickable-logo {
+    transition: none;
+  }
+}

@@ -1,0 +1,164 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* ============================================================================
+   STATUS BAR - Fixed bottom bar with system metrics
+   Window chrome below every overlay (--z-status-bar in base/floating.css): a
+   scrim darkens it with the rest of the window, and the full-screen views end
+   at its top edge so it stays visible under them.
+   ============================================================================ */
+
+.status-bar {
+  position: fixed;
+  bottom: 0;
+  inset-inline: 0;
+  height: var(--status-bar-height);
+  z-index: var(--z-status-bar);
+  background: var(--header-bg, linear-gradient(135deg, #0d1117 0%, #161b22 50%, #1c2128 100%));
+  border-top: 1px solid var(--header-border, #30363d);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--spacing-md, 16px);
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+}
+
+.status-bar-left,
+.status-bar-center,
+.status-bar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs, 4px);
+}
+
+.status-bar-center {
+  flex-shrink: 0;
+}
+
+.status-bar-center[hidden] {
+  display: none;
+}
+
+.status-bar-right {
+  justify-content: flex-end;
+}
+
+.status-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.status-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  opacity: 0.6;
+  vertical-align: middle;
+}
+
+.status-label {
+  color: var(--text-muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+
+.status-value {
+  color: var(--text-secondary);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.status-separator {
+  color: var(--border-color);
+  margin: 0 6px;
+  opacity: 0.5;
+  user-select: none;
+}
+
+/* Health indicator colors */
+.status-health[data-health="good"] .status-value {
+  color: var(--success);
+}
+
+.status-health[data-health="warning"] .status-value {
+  color: #d29922;
+}
+
+.status-health[data-health="error"] .status-value {
+  color: var(--error, #f85149);
+}
+
+.status-health[data-health="unknown"] .status-value {
+  color: var(--text-muted);
+}
+
+/* Trading status indicator */
+.status-trading[data-active="true"] {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.status-trading[data-active="false"] {
+  color: var(--text-muted);
+}
+
+/* A narrow window keeps the values and drops the words and dividers, then the
+   version, uptime and RPC detail, so the three groups never run into each other. */
+@media (width <= 760px) {
+  .status-bar {
+    gap: var(--spacing-sm, 8px);
+    padding: 0 var(--spacing-sm, 8px);
+  }
+
+  .status-bar-left,
+  .status-bar-center,
+  .status-bar-right {
+    gap: var(--spacing-sm, 8px);
+    min-width: 0;
+  }
+
+  .status-bar .status-label,
+  .status-bar .status-separator {
+    display: none;
+  }
+}
+
+@media (width <= 520px) {
+  .status-bar-center,
+  .status-item:has(#statusBarVersion),
+  .status-item:has(#statusBarUptime) {
+    display: none;
+  }
+}
+
+/* The page reserves the fixed bar's height so no content sits under it. */
+.content {
+  padding-bottom: var(--status-bar-height);
+}
+
+/* With the featured row visible, the page also reserves its 48px. */
+.content.has-featured-row {
+  padding-bottom: calc(var(--status-bar-height) + 48px);
+}
+
+/* Light theme adjustments */
+[data-theme="light"] .status-bar {
+  background: linear-gradient(135deg, #f0f2f6 0%, #e8eaee 100%);
+  border-top-color: #d1d5db;
+  color: #6b7280;
+}
+
+[data-theme="light"] .status-bar-version {
+  color: #374151;
+}

@@ -1,0 +1,19 @@
+{
+  "task": {
+    "id": 1,
+    "name": "Breakout desk",
+    "address": "0x1111111111111111111111111111111111111111",
+    "coins": ["BTC", "ETH", "SOL"],
+    "enabled": true,
+    "mode": "live",
+    "margin_per_trade_usdc": 50,
+    "max_leverage": 5,
+    "min_source_notional_usdc": 100,
+    "slippage_pct": 0.003,
+    "close_slippage_pct": 0.01,
+    "created_at_ms": 1796947200000,
+    "updated_at_ms": 1796950200000,
+    "open_positions": 2
+  },
+  "warning": null
+}

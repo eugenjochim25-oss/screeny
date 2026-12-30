@@ -1,0 +1,441 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* =============================================================================
+   POSITION DETAILS — header
+   identity | headline figures | controls, then one quiet strip of status facts.
+   The controls sit on the shared 32px grid of `.dialog-header-action`.
+   ============================================================================= */
+
+.position-details-dialog .dialog-header {
+  flex-shrink: 0;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.position-details-dialog .header-top-row {
+  display: grid;
+  grid-template-areas:
+    "identity metrics actions"
+    "strip strip strip";
+  grid-template-columns: minmax(200px, 1fr) auto auto;
+  align-items: center;
+  gap: 8px clamp(16px, 1.6vw, 32px);
+  padding: 12px var(--pdd-gutter) 10px;
+  -webkit-app-region: no-drag;
+}
+
+.electron-macos .position-details-dialog .header-top-row {
+  padding-top: 40px;
+}
+
+/* Identity ----------------------------------------------------------------- */
+
+.position-details-dialog .header-left {
+  grid-area: identity;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* The avatar inside is the shared `.ti-logo`. */
+.position-details-dialog .header-logo {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.position-details-dialog .header-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.position-details-dialog .header-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.position-details-dialog .title-main {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: clamp(1.08rem, 1.1vw, 1.22rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.position-details-dialog .title-symbol {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  font-family: var(--font-data);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* The full mint under the title, and a copied position's source wallet among
+   the badges, each on one line (token_identity.css fits the size). */
+.position-details-dialog .header-identity,
+.position-details-dialog .header-badges {
+  --ti-address-size: 0.72rem;
+}
+
+/* Headline figures --------------------------------------------------------- */
+
+.position-details-dialog .header-center {
+  grid-area: metrics;
+  min-width: 0;
+}
+
+.position-details-dialog .header-price {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(96px, max-content));
+  gap: 10px clamp(16px, 1.6vw, 32px);
+}
+
+.position-details-dialog .header-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.position-details-dialog .header-metric-label {
+  color: var(--text-muted);
+  font-size: 0.62rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.position-details-dialog .header-metric-value {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-family: var(--font-data);
+  font-size: clamp(0.92rem, 1vw, 1.05rem);
+  font-weight: 700;
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.position-details-dialog .header-metric-value small {
+  margin-inline-start: 4px;
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.position-details-dialog .header-metric-sub {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A sub-line of numbers alone (percent and USD) keeps the tabular data face. */
+.position-details-dialog .header-metric-sub.is-figure {
+  font-family: var(--font-data);
+}
+
+.position-details-dialog .header-metric.pdd-positive .header-metric-value,
+.position-details-dialog .header-metric.pdd-positive .header-metric-sub {
+  color: var(--semantic-success-text);
+}
+
+.position-details-dialog .header-metric.pdd-negative .header-metric-value,
+.position-details-dialog .header-metric.pdd-negative .header-metric-sub {
+  color: var(--semantic-error-text);
+}
+
+/* Controls ----------------------------------------------------------------- */
+
+.position-details-dialog .header-right {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.position-details-dialog .pdd-trade-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.position-details-dialog .pdd-trade-actions:empty {
+  display: none;
+}
+
+/* The position's own controls are divided from the dialog's controls. */
+.position-details-dialog .pdd-trade-actions:not(:empty) + .dialog-header-actions {
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--border-color);
+}
+
+/* A labelled trade action: 32px high like the bare header controls beside it, with a
+   bordered box because it carries text and a semantic colour. */
+.position-details-dialog .pdd-trade-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.position-details-dialog .pdd-trade-btn i {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.position-details-dialog .pdd-trade-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.position-details-dialog .pdd-trade-btn.is-add {
+  color: var(--semantic-success-text);
+}
+
+.position-details-dialog .pdd-trade-btn.is-sell {
+  color: var(--semantic-warning-text);
+}
+
+.position-details-dialog .pdd-trade-btn.is-close {
+  color: var(--semantic-error-text);
+}
+
+/* The hover tile belongs to the labelled button only; below 1320px the action is an
+   icon-only control and stays a bare glyph. */
+@media (width > 1320px) {
+  .position-details-dialog .pdd-trade-btn.is-add:hover:not(:disabled) {
+    border-color: var(--success-color);
+    background: var(--success-alpha-10);
+  }
+
+  .position-details-dialog .pdd-trade-btn.is-sell:hover:not(:disabled) {
+    border-color: var(--warning-color);
+    background: var(--warning-alpha-20);
+  }
+
+  .position-details-dialog .pdd-trade-btn.is-close:hover:not(:disabled) {
+    border-color: var(--danger);
+    background: var(--danger-alpha-15);
+  }
+
+  .position-details-dialog .pdd-trade-btn.is-neutral:hover:not(:disabled) {
+    border-color: var(--text-muted);
+    background: var(--bg-card-hover);
+    color: var(--text-primary);
+  }
+}
+
+/* Status strip ------------------------------------------------------------- */
+
+.position-details-dialog .header-lower-row {
+  grid-area: strip;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-width: 0;
+  min-height: 24px;
+
+  /* Aligned with the name, past the logo. */
+  padding-inline-start: 56px;
+}
+
+.position-details-dialog .header-badges,
+.position-details-dialog .pdd-pending-swaps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.position-details-dialog .pdd-pending-swaps {
+  gap: 6px 14px;
+}
+
+.position-details-dialog .header-badges:empty,
+.position-details-dialog .pdd-pending-swaps:empty {
+  display: none;
+}
+
+.position-details-dialog .pdd-badge {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 24px;
+  padding: 3px 8px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card-hover);
+  color: var(--text-secondary);
+  font-size: 0.64rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.position-details-dialog .pdd-badge.is-success,
+.position-details-dialog .pdd-status.is-open {
+  background: var(--success-alpha-20);
+  color: var(--semantic-success-text);
+}
+
+.position-details-dialog .pdd-badge.is-warning {
+  background: var(--warning-alpha-20);
+  color: var(--semantic-warning-text);
+}
+
+.position-details-dialog .pdd-badge.is-danger {
+  background: var(--danger-alpha-20);
+  color: var(--semantic-error-text);
+}
+
+.position-details-dialog .pdd-status {
+  flex-shrink: 0;
+  min-height: 20px;
+  padding: 2px 7px;
+}
+
+.position-details-dialog .pdd-management {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 0.64rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* The select keeps its own skin; this only fits it to the 24px strip. */
+.position-details-dialog .pdd-management .custom-select {
+  color: var(--text-primary);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.position-details-dialog .pdd-management .custom-select .cs-trigger {
+  box-sizing: border-box;
+  height: 24px;
+  min-height: 0;
+  padding: 0 8px;
+}
+
+.position-details-dialog .pdd-pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--semantic-info-text);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.position-details-dialog .pdd-pending i {
+  font-size: 12px;
+}
+
+/* Responsive --------------------------------------------------------------- */
+
+/* Labels go before the row structure changes: a zoomed desktop keeps one header row.
+   Without its label an action is an icon-only control, a bare glyph like the header
+   controls beside it. */
+@media (width <= 1320px) {
+  .position-details-dialog .pdd-trade-btn {
+    width: 32px;
+    padding: 0;
+    border-color: transparent;
+    background: none;
+  }
+
+  .position-details-dialog .pdd-trade-btn.is-neutral:hover:not(:disabled) {
+    color: var(--text-primary);
+  }
+
+  .position-details-dialog .pdd-trade-btn span {
+    display: none;
+  }
+}
+
+@media (width <= 1100px) {
+  .position-details-dialog .header-top-row {
+    grid-template-areas:
+      "identity actions"
+      "metrics metrics"
+      "strip strip";
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .position-details-dialog .header-price {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .position-details-dialog .header-lower-row {
+    padding-inline-start: 0;
+  }
+}
+
+@media (width <= 640px) {
+  .position-details-dialog .header-top-row {
+    grid-template-areas:
+      "identity"
+      "actions"
+      "metrics"
+      "strip";
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .position-details-dialog .header-right {
+    justify-content: space-between;
+  }
+
+  .position-details-dialog .header-price {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (pointer: coarse) {
+  .position-details-dialog .pdd-trade-btn {
+    min-width: 40px;
+    height: 40px;
+  }
+}

@@ -1,0 +1,36 @@
+# Cross-compilation configuration for ScreenerBot
+# Used by the arm64 Linux release build and by local Linux builds.
+#
+# The cross images ship GLIBC 2.31, but the x64 release binary is built natively on
+# Ubuntu 22.04 and requires GLIBC 2.34, which is the published Linux minimum
+# (Ubuntu 22.04+, Debian 12+, Fedora 35+).
+
+[build]
+# Pre-build hook to ensure OpenSSL is available
+# pre-build = []
+
+# Docker resource limits: max 8 CPUs and 8GB RAM
+# This prevents Docker from consuming all host resources during compilation
+[build.env]
+passthrough = ["RUST_BACKTRACE", "RUST_LOG"]
+
+# Docker container configuration
+[build.docker]
+# Limit Docker resources to 8 CPUs and 8GB RAM
+args = ["--cpus=8", "--memory=8g"]
+
+[target.x86_64-unknown-linux-gnu]
+# Default cross image (GLIBC 2.31)
+# Override .cargo/config.toml linker settings for Docker environment
+# The container has gcc available, not clang
+
+[target.x86_64-unknown-linux-gnu.env]
+# Override linker - use default gcc inside container
+CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER = "x86_64-linux-gnu-gcc"
+
+[target.aarch64-unknown-linux-gnu]
+# Default cross image (GLIBC 2.31)
+
+[target.aarch64-unknown-linux-gnu.env]
+# Override linker - use default gcc inside container
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER = "aarch64-linux-gnu-gcc"

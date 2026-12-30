@@ -1,0 +1,100 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* ============================================================================
+   Stats sheet: the realized figures, the states and the breakdowns under them.
+   ============================================================================ */
+
+/* Sections the view shows one at a time; their flex display would outrank `hidden`. */
+.stats-sheet .sheet-section[hidden] {
+  display: none;
+}
+
+/* The eight figures: two columns, four once the sheet is wide enough, so the hairline
+   colour never shows in an empty track. */
+.stats-sheet .metric-grid[data-surface="sheet"] {
+  --metric-grid-template: repeat(2, minmax(0, 1fr));
+}
+
+@container sheet (width >= 640px) {
+  .stats-sheet .metric-grid[data-surface="sheet"] {
+    --metric-grid-template: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Qualifier under the figures: why some closed rounds are not counted. */
+.stats-note {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.stats-note[hidden] {
+  display: none;
+}
+
+/* The breakdowns hold their own sections, divided like the sheet's. */
+.stats-breakdowns {
+  gap: var(--spacing-md);
+}
+
+.stats-chart,
+.stats-table {
+  min-width: 0;
+}
+
+/* Best and worst trade and the longest runs: label, token and value in aligned columns. */
+.stats-extremes {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--spacing-xs) var(--spacing-md);
+  align-items: baseline;
+  margin: 0;
+  font-size: var(--font-size-xs);
+}
+
+.stats-extremes dt {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.stats-extremes dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.stats-extreme-token {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.stats-extreme-value,
+.stats-extreme-runs {
+  font-family: var(--font-data);
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.stats-extreme-runs {
+  grid-column: span 2;
+  color: var(--text-secondary);
+}
+
+/* The book the realized figures belong to, beside the section title while it is paper. */
+.stats-book-marker {
+  margin-inline-start: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.stats-book-marker[hidden] {
+  display: none;
+}

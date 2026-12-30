@@ -1,0 +1,89 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* Page container - ensure proper height for scrolling */
+.services-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* DataTable container */
+#services-root {
+  flex: 1;
+  min-height: 0; /* Critical for flex scrolling */
+  overflow: hidden;
+}
+
+.services-enabled-icon.is-on {
+  color: var(--success-color);
+}
+
+/* A disabled service is off by choice, not failing: the mark stays neutral. */
+.services-enabled-icon.is-off {
+  color: var(--text-muted);
+}
+
+/* Bar and reading share one line, so the reading sits on the row's text line like
+   every other cell. */
+.activity-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-width: 170px;
+}
+
+.activity-track {
+  flex: 1 1 auto;
+  min-width: 48px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background: var(--border-color);
+}
+
+.activity-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+}
+
+.activity-fill--busy {
+  background: var(--success-color);
+}
+
+.activity-fill--active {
+  background: var(--primary-color);
+}
+
+.activity-fill--moderate {
+  background: var(--warning-color);
+}
+
+.activity-fill--idle {
+  background: var(--text-secondary);
+}
+
+.activity-meta {
+  display: flex;
+  gap: var(--spacing-sm);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Dependencies stay on one line so every row keeps the table's row height. */
+.dependency-list {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.dependency-badge {
+  font-size: 0.75rem;
+  background: var(--bg-secondary);
+  padding: 2px 8px;
+  border-radius: var(--radius-xl);
+}

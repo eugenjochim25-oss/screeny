@@ -1,0 +1,384 @@
+<!-- Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+     SPDX-License-Identifier: BUSL-1.1
+
+     Copy-trading page - toolbar, all-tasks figures, wallet list and task sheet, with the editor, arm, settings, profile and wallet watch dialogs. -->
+
+<div class="copy-page" id="copy-page">
+  <div class="page-toolbar">
+    <div class="table-toolbar-summary" id="copy-summary" aria-live="polite"></div>
+    <div class="page-toolbar-actions">
+      <button class="btn btn-ghost btn-sm" id="copy-global-action" type="button" hidden></button>
+      <button class="btn btn-ghost btn-sm" id="copy-resume-tasks" type="button" hidden>
+        <i class="icon-play" aria-hidden="true"></i>
+        <span data-l10n-id="copy-toolbar-resume-tasks"></span>
+      </button>
+      <button class="btn btn-ghost btn-sm" id="copy-settings-open" type="button">
+        <i class="icon-settings" aria-hidden="true"></i>
+        <span data-l10n-id="copy-toolbar-settings"></span>
+      </button>
+      <button class="btn btn-primary btn-sm" id="copy-add" type="button" hidden>
+        <i class="icon-plus" aria-hidden="true"></i>
+        <span data-l10n-id="copy-toolbar-add-wallet"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="page-notices" id="copy-notices" aria-live="polite" hidden></div>
+
+  <section id="copy-access-gate" hidden></section>
+
+  <section class="copy-onboarding" id="copy-onboarding" hidden>
+    <div class="copy-onboarding-copy">
+      <h2 data-l10n-id="copy-onboarding-title"></h2>
+      <p data-l10n-id="copy-onboarding-paper-body"></p>
+      <button class="btn btn-primary" id="copy-onboarding-add" type="button">
+        <i class="icon-plus"></i> <span data-l10n-id="copy-onboarding-add"></span>
+      </button>
+    </div>
+    <ol class="copy-onboarding-steps">
+      <li>
+        <strong data-l10n-id="copy-onboarding-observe"></strong>
+        <span data-l10n-id="copy-onboarding-observe-detail"></span>
+      </li>
+      <li>
+        <strong data-l10n-id="copy-onboarding-evaluate"></strong>
+        <span data-l10n-id="copy-onboarding-evaluate-paper-detail"></span>
+      </li>
+      <li>
+        <strong data-l10n-id="copy-onboarding-arm"></strong>
+        <span data-l10n-id="copy-onboarding-arm-detail"></span>
+      </li>
+    </ol>
+  </section>
+
+  <div class="copy-main" id="copy-main" hidden>
+    <section class="copy-figures" aria-labelledby="copy-figures-scope">
+      <h2 class="copy-figures-scope" id="copy-figures-scope" data-l10n-id="copy-figures-scope"></h2>
+      <div class="metric-grid" id="copy-figures"></div>
+    </section>
+    <div class="copy-body">
+      <aside class="copy-list" data-l10n-id="copy-list-label">
+        <div class="copy-list-head">
+          <div class="copy-list-title">
+            <h2 data-l10n-id="copy-list-title"></h2>
+            <span id="copy-list-count">—</span>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="copy-compare-open" type="button">
+            <i class="icon-chart-bar"></i> <span data-l10n-id="copy-list-compare"></span>
+          </button>
+        </div>
+        <div class="copy-list-sort" id="copy-list-sort"></div>
+        <div class="copy-list-rows" id="copy-list-rows"></div>
+      </aside>
+      <main class="sheet" id="copy-workspace"></main>
+      <section
+        class="sheet"
+        id="copy-compare"
+        data-l10n-id="copy-compare-label"
+        hidden
+      ></section>
+    </div>
+  </div>
+
+  <div class="modal-overlay copy-dialog" id="copy-editor" hidden>
+    <div
+      class="modal-dialog copy-editor-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="copy-editor-title"
+    >
+      <div class="modal-header">
+        <div class="copy-dialog-title">
+          <h2 id="copy-editor-title" data-l10n-id="copy-editor-title-add"></h2>
+          <span id="copy-editor-sub" data-l10n-id="copy-editor-sub-add"></span>
+        </div>
+        <button
+          class="modal-close"
+          type="button"
+          data-dialog-close
+          data-l10n-id="copy-dialog-close"
+        >
+          <i class="icon-x"></i>
+        </button>
+      </div>
+      <ol class="copy-steps" id="copy-editor-steps"></ol>
+      <div class="modal-body copy-editor-body" id="copy-editor-body"></div>
+      <div class="copy-dialog-footer">
+        <small class="copy-dialog-error" id="copy-editor-error" aria-live="polite"></small>
+        <button
+          class="btn btn-secondary"
+          type="button"
+          id="copy-editor-back"
+          data-l10n-id="common-action-back"
+        ></button>
+        <button
+          class="btn btn-secondary"
+          type="button"
+          id="copy-editor-next"
+          data-l10n-id="common-action-next"
+        ></button>
+        <button
+          class="btn btn-primary"
+          type="button"
+          id="copy-editor-save"
+          data-l10n-id="copy-editor-save-create"
+        ></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay copy-dialog" id="copy-arm" hidden>
+    <div
+      class="modal-dialog copy-arm-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="copy-arm-title"
+    >
+      <div class="modal-header">
+        <div class="copy-dialog-title">
+          <h2 id="copy-arm-title" data-l10n-id="copy-arm-title"></h2>
+          <span id="copy-arm-sub"></span>
+        </div>
+        <button
+          class="modal-close"
+          type="button"
+          data-dialog-close
+          data-l10n-id="copy-dialog-close"
+        >
+          <i class="icon-x"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="copy-arm-body"></div>
+      <div class="copy-dialog-footer">
+        <small class="copy-dialog-error" id="copy-arm-error" aria-live="polite"></small>
+        <small class="copy-dialog-hint" id="copy-arm-hint"></small>
+        <button
+          class="btn btn-secondary"
+          type="button"
+          data-dialog-close
+          data-l10n-id="copy-arm-keep-paper"
+        ></button>
+        <button
+          class="btn btn-danger"
+          type="button"
+          id="copy-arm-confirm"
+          data-l10n-id="copy-arm-confirm"
+          disabled
+        ></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay copy-dialog" id="copy-settings" hidden>
+    <div
+      class="modal-dialog copy-settings-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="copy-settings-title"
+    >
+      <div class="modal-header">
+        <div class="copy-dialog-title">
+          <h2 id="copy-settings-title" data-l10n-id="copy-settings-title"></h2>
+          <span data-l10n-id="copy-settings-subtitle"></span>
+        </div>
+        <button
+          class="modal-close"
+          type="button"
+          data-dialog-close
+          data-l10n-id="copy-dialog-close"
+        >
+          <i class="icon-x"></i>
+        </button>
+      </div>
+      <form class="copy-settings-form" id="copy-settings-form">
+        <div class="modal-body">
+          <label class="copy-switch-row">
+            <span class="copy-field-text">
+              <strong data-l10n-id="config-copy-trading-require-filter-pass"></strong>
+              <small data-config-hint="config-copy-trading-require-filter-pass"></small>
+            </span>
+            <span class="toggle"
+              ><input id="copy-settings-filter" type="checkbox" /><span class="toggle-track"></span
+            ></span>
+          </label>
+          <div
+            class="notice"
+            data-variant="warning"
+            role="note"
+            id="copy-settings-filter-warning"
+            hidden
+          >
+            <div class="notice-heading">
+              <i class="notice-icon icon-triangle-alert" aria-hidden="true"></i>
+              <span class="notice-message" data-l10n-id="copy-settings-filter-warning"></span>
+            </div>
+          </div>
+          <label class="copy-switch-row">
+            <span class="copy-field-text">
+              <strong data-l10n-id="config-copy-trading-copy-stable-quoted"></strong>
+              <small data-config-hint="config-copy-trading-copy-stable-quoted"></small>
+            </span>
+            <span class="toggle"
+              ><input id="copy-settings-stable" type="checkbox" /><span class="toggle-track"></span
+            ></span>
+          </label>
+          <label class="copy-switch-row">
+            <span class="copy-field-text">
+              <strong data-l10n-id="config-copy-trading-latency-kill-switch-enabled"></strong>
+              <small data-config-hint="config-copy-trading-latency-kill-switch-enabled"></small>
+            </span>
+            <span class="toggle"
+              ><input id="copy-settings-latency" type="checkbox" /><span class="toggle-track"></span
+            ></span>
+          </label>
+          <div class="copy-fields">
+            <label class="copy-field">
+              <span data-l10n-id="config-copy-trading-max-arrival-distance-ms"></span>
+              <span class="copy-number-row"
+                ><input
+                  id="copy-settings-delay"
+                  type="number"
+                  min="0.25"
+                  max="30"
+                  step="0.25"
+                  required /><span
+                  class="input-unit"
+                  data-l10n-id="copy-settings-unit-seconds"
+                ></span
+              ></span>
+              <small data-config-hint="config-copy-trading-max-arrival-distance-ms"></small>
+            </label>
+            <label class="copy-field">
+              <span data-l10n-id="config-copy-trading-latency-window-size"></span>
+              <span class="copy-number-row"
+                ><input
+                  id="copy-settings-window"
+                  type="number"
+                  min="3"
+                  max="100"
+                  step="1"
+                  required /><span
+                  class="input-unit"
+                  data-l10n-id="copy-settings-unit-trades"
+                ></span
+              ></span>
+            </label>
+            <label class="copy-field">
+              <span data-l10n-id="config-copy-trading-default-slippage-pct"></span>
+              <span class="copy-number-row"
+                ><input
+                  id="copy-settings-slippage"
+                  type="number"
+                  min="0.1"
+                  max="50"
+                  step="0.1"
+                  required
+                /><span class="input-unit">%</span></span
+              >
+            </label>
+            <p
+              class="copy-note"
+              id="copy-settings-paper-delay-shared"
+              data-l10n-id="copy-settings-paper-delay-shared"
+            ></p>
+            <label class="copy-field">
+              <span data-l10n-id="config-copy-trading-paper-queue-capacity"></span>
+              <span class="copy-number-row"
+                ><input
+                  id="copy-settings-paper-queue"
+                  type="number"
+                  min="1"
+                  max="256"
+                  step="1"
+                  required /><span
+                  class="input-unit"
+                  data-l10n-id="copy-settings-unit-trades"
+                ></span
+              ></span>
+              <small data-config-hint="config-copy-trading-paper-queue-capacity"></small>
+            </label>
+            <label class="copy-field">
+              <span data-l10n-id="config-copy-trading-max-active-tasks"></span>
+              <span class="copy-number-row"
+                ><input
+                  id="copy-settings-max-tasks"
+                  type="number"
+                  min="1"
+                  max="50"
+                  step="1"
+                  required /><span class="input-unit" data-l10n-id="copy-settings-unit-tasks"></span
+              ></span>
+              <small data-config-hint="config-copy-trading-max-active-tasks"></small>
+            </label>
+            <label class="copy-field">
+              <span data-l10n-id="config-copy-trading-readiness-min-closed-rounds"></span>
+              <span class="copy-number-row"
+                ><input
+                  id="copy-settings-readiness"
+                  type="number"
+                  min="1"
+                  max="500"
+                  step="1"
+                  required /><span
+                  class="input-unit"
+                  data-l10n-id="copy-settings-unit-rounds"
+                ></span
+              ></span>
+              <small data-config-hint="config-copy-trading-readiness-min-closed-rounds"></small>
+            </label>
+          </div>
+        </div>
+        <div class="copy-dialog-footer">
+          <small class="copy-dialog-error" id="copy-settings-error" aria-live="polite"></small>
+          <button
+            class="btn btn-secondary"
+            type="button"
+            data-dialog-close
+            data-l10n-id="common-action-cancel"
+          ></button>
+          <button class="btn btn-primary" type="submit" data-l10n-id="copy-settings-save"></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay copy-dialog" id="copy-profile" hidden>
+    <div
+      class="modal-dialog copy-profile-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="copy-profile-title"
+    >
+      <div class="modal-header">
+        <div class="copy-dialog-title">
+          <h2 id="copy-profile-title" data-l10n-id="copy-profile-title"></h2>
+          <span id="copy-profile-sub" data-l10n-id="copy-profile-sub"></span>
+        </div>
+        <button
+          class="modal-close"
+          type="button"
+          data-dialog-close
+          data-l10n-id="copy-dialog-close"
+        >
+          <i class="icon-x"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="copy-profile-body"></div>
+      <div class="copy-dialog-footer">
+        <small class="copy-dialog-error" id="copy-profile-error" aria-live="polite"></small>
+        <button
+          class="btn btn-secondary"
+          type="button"
+          data-dialog-close
+          data-l10n-id="common-action-close"
+        ></button>
+        <button
+          class="btn btn-primary"
+          type="button"
+          id="copy-profile-copy"
+          data-l10n-id="copy-profile-copy"
+        ></button>
+      </div>
+    </div>
+  </div>
+</div>

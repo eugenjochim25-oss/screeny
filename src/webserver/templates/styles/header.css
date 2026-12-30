@@ -1,0 +1,607 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* Global dashboard header: shell, brand, metrics, and actions. */
+
+.modern-header {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  z-index: var(--z-header);
+  flex-shrink: 0;
+  background: var(--header-solid-bg, var(--bg-primary));
+  border-bottom: 1px solid var(--header-border, var(--border-color));
+  box-shadow: var(--header-shadow, 0 4px 20px var(--shadow-md));
+  font-family: var(--font-sans);
+  transition:
+    background-color var(--transition-normal),
+    box-shadow var(--transition-normal);
+}
+
+/* The macOS window is frameless (titleBarStyle 'hiddenInset'), so the header is its
+   title bar: the header paints the traffic-light band through padding-top and drags
+   the window like a native toolbar. */
+.electron-macos .modern-header {
+  padding-top: 28px;
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+/* A drag region swallows clicks, hover and wheel scrolling, so every control and
+   both scrolling rows (tabs, ticker) stay out of it. */
+.electron-macos
+  .modern-header
+  :is(
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    [role="button"],
+    [role="tab"],
+    [tabindex],
+    [title],
+    .tab-scroll-area
+  ) {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+/* Electron builds the drag shape in document order and ignores z-index: a later
+   no-drag box cuts it, an element without app-region does not. Overlays mount on
+   body after the header (dialogs, drawers, backdrops, menus), so each open one cuts
+   the header's drag area where it covers it. Persistent overlays stay laid out while
+   closed (transparent, aria-hidden), so a closed overlay must not cut.
+   The page area and the status bar sit beside the header, never over it, and stay out
+   of this rule: app-region is inherited, so every descendant of a no-drag element is a
+   no-drag box at its unclipped position, and content scrolled up out of view would
+   erase the whole header drag area. */
+.electron-macos
+  .modern-header
+  ~ :not([aria-hidden="true"], [hidden], [inert], .app-main, .status-bar) {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+/* Main row */
+.header-row-1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 60px;
+  padding: 0 var(--shell-inline-padding);
+  background: transparent;
+}
+
+.electron-window-controls .header-row-1 {
+  /* rtl-ok: reserves space for the native title-bar controls, placed by the OS, not the document direction */
+  padding-right: 160px;
+}
+
+.electron-macos .header-row-1 {
+  /* rtl-ok: undoes the native title-bar reservation above on macOS */
+  padding-right: var(--shell-inline-padding);
+}
+
+/* Explore Mode, and trading paused on the ScreenerBot service, are application
+   states. The access control names the state and its one action beside the global
+   controls instead of creating another header above them. */
+.access-control {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  height: 44px;
+  gap: 9px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--warning-alpha-10);
+  color: var(--semantic-warning-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.access-control[hidden] {
+  display: none;
+}
+
+.access-control:hover {
+  background: var(--warning-alpha-20);
+  color: var(--text-primary);
+}
+
+.access-control-icon,
+.access-control-arrow {
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.access-control-icon {
+  font-size: 15px;
+}
+
+.access-control-arrow {
+  font-size: 13px;
+}
+
+.access-control-copy {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1;
+}
+
+.access-control-title {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.access-control-detail {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.access-control-action {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+/* Preserve the current heavy theme-tinted logo and wordmark treatment. */
+.header-brand {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 10px;
+  margin: 0;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.brand-logo {
+  width: 31px;
+  height: 31px;
+  transition:
+    filter var(--transition-base),
+    transform var(--transition-base);
+}
+
+.brand-text {
+  color: var(--brand-navy);
+  font-family: var(--font-brand);
+  font-size: clamp(17px, 1.5vw, 22px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-stroke-width: 0.6px;
+  -webkit-text-stroke-color: var(--brand-navy);
+  paint-order: stroke fill;
+  transition:
+    color var(--transition-base),
+    -webkit-text-stroke-color var(--transition-base);
+}
+
+.header-brand:hover .brand-logo {
+  filter: brightness(1.15) saturate(1.1);
+  transform: scale(1.03);
+}
+
+[data-theme="dark"] .brand-text {
+  color: var(--brand-cyan-light);
+  -webkit-text-stroke-color: rgb(200, 240, 255, 0.9);
+  text-shadow: 0 0 8px rgb(6, 182, 212, 0.4);
+}
+
+[data-theme="light"] .brand-text {
+  color: var(--brand-navy);
+  -webkit-text-stroke-color: var(--brand-navy);
+  text-shadow: 0 1px 3px rgb(13, 59, 102, 0.25);
+}
+
+[data-theme="light"] .header-brand:hover .brand-text {
+  color: #0a2f52;
+  -webkit-text-stroke-color: #0a2f52;
+}
+
+[data-theme="dark"] .header-brand:hover .brand-text {
+  color: #fff;
+  text-shadow: 0 0 12px rgb(6, 182, 212, 0.6);
+}
+
+/* Truthful two-line metric summaries */
+/* Safe end alignment: cards that outgrow the slot overflow towards the end, where the
+   strip scrolls and the actions fold, never back over the trader card at the start. */
+.modern-header .header-cards {
+  display: flex;
+  align-items: center;
+  justify-content: safe flex-end;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 12px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+
+.modern-header .header-cards::-webkit-scrollbar {
+  display: none;
+}
+
+.modern-header .header-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  line-height: 1.15;
+  text-align: start;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition:
+    background-color var(--transition-fast),
+    opacity var(--transition-fast),
+    filter var(--transition-fast);
+}
+
+.modern-header .header-card[hidden] {
+  display: none;
+}
+
+.modern-header .header-card:hover:not(:disabled) {
+  background: var(--primary-alpha-5);
+}
+
+.modern-header .header-card:active:not(:disabled) {
+  opacity: 0.75;
+}
+
+.modern-header .header-card:disabled {
+  cursor: progress;
+  opacity: 0.65;
+}
+
+.modern-header .card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.modern-header .card-top,
+.modern-header .card-bottom {
+  --card-gap: 7px;
+
+  display: flex;
+  align-items: center;
+  gap: var(--card-gap);
+  min-height: 16px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.modern-header .card-icon {
+  flex-shrink: 0;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.modern-header .card-status {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.065em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.modern-header .card-label,
+.modern-header .card-sub {
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.modern-header .card-value,
+.modern-header .card-sub-value,
+.modern-header .card-change {
+  color: var(--text-primary);
+  font-family: var(--font-data);
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  white-space: nowrap;
+}
+
+/* Each figure reserves the width of a typical value (--reserve), so a value replacing
+   "—" never widens its card and re-runs the row's fit. The data font is monospaced:
+   1ch is one digit or sign. */
+.modern-header .card-value {
+  --reserve: 7ch;
+
+  min-width: var(--reserve);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.modern-header .card-sub-value,
+.modern-header .card-change {
+  --reserve: 6ch;
+
+  min-width: var(--reserve);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.modern-header .card-change {
+  --reserve: calc(7ch + 10px);
+
+  padding: 2px 5px;
+  border-radius: var(--radius-sm);
+}
+
+/* A figure that reads "—" (data-empty, core/header_metrics.js) sits next to its label
+   as a value would. Its box dissolves into the row, and the width it reserves trails
+   the row as a spacer (ordered last), so the card measures the same as with a value:
+   the reserve, less the dash and the gap the spacer adds. */
+.modern-header .header-card [data-empty] {
+  display: contents;
+}
+
+.modern-header .header-card [data-empty]::after {
+  content: "";
+  flex: none;
+  order: 1;
+  width: calc(var(--reserve) - 1ch - var(--card-gap));
+}
+
+.modern-header .positive,
+.modern-header .ticker-value.positive {
+  color: var(--semantic-success-text);
+}
+
+.modern-header .negative,
+.modern-header .ticker-value.negative {
+  color: var(--semantic-error-text);
+}
+
+.modern-header .neutral,
+.modern-header .ticker-value.neutral {
+  color: var(--text-secondary);
+}
+
+.modern-header .card-change.positive {
+  background: var(--success-alpha-10);
+}
+
+.modern-header .card-change.negative {
+  background: var(--danger-alpha-10);
+}
+
+.modern-header .card-change.neutral {
+  background: var(--bg-card-hover);
+}
+
+/* A locale may set the dollar sign apart from the price ("165,00 $"). */
+.modern-header .sol-price-card .card-value {
+  --reserve: 9ch;
+
+  letter-spacing: -0.01em;
+}
+
+/* Auto Trader is vertical on desktop: state above, Today P&L below. */
+.modern-header .bot-card {
+  min-width: 138px;
+  margin-inline: 2px;
+}
+
+.modern-header .bot-card .card-top,
+.modern-header .bot-card .card-bottom {
+  --card-gap: 5px;
+}
+
+.modern-header .bot-card .card-value {
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.modern-header .bot-card .pnl-unit {
+  margin-inline-start: 2px;
+  font-size: 0.9em;
+  font-weight: 500;
+  opacity: 0.82;
+}
+
+.modern-header .bot-card[data-status="running"] .card-icon,
+.modern-header .bot-card[data-status="running"] .card-status {
+  color: var(--semantic-success-text);
+}
+
+.modern-header .bot-card[data-status="running"] .card-icon {
+  --pulse-to: 0.58;
+
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+.modern-header .bot-card[data-status="force_stopped"] .card-icon,
+.modern-header .bot-card[data-status="force_stopped"] .card-status {
+  color: var(--semantic-error-text);
+}
+
+.modern-header .bot-card[data-status="waiting"] .card-icon,
+.modern-header .bot-card[data-status="waiting"] .card-status,
+.modern-header .bot-card[data-status="idle"] .card-icon,
+.modern-header .bot-card[data-status="idle"] .card-status,
+.modern-header .bot-card[data-status="entry_paused"] .card-icon,
+.modern-header .bot-card[data-status="entry_paused"] .card-status,
+.modern-header .bot-card[data-status="loading"] .card-icon,
+.modern-header .bot-card[data-status="loading"] .card-status {
+  color: var(--semantic-warning-text);
+}
+
+.modern-header .bot-card[data-status="explore"] .card-icon,
+.modern-header .bot-card[data-status="explore"] .card-status {
+  color: var(--semantic-info-text);
+}
+
+.modern-header .bot-card[data-status="stopped"] .card-icon,
+.modern-header .bot-card[data-status="stopped"] .card-status {
+  color: var(--text-secondary);
+}
+
+/* Compact icon actions leave room for the right-side financial summaries. */
+.modern-header .header-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-inline-start: 4px;
+  padding-inline-start: 8px;
+}
+
+.modern-header .header-actions-items {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modern-header .header-actions-toggle {
+  display: none;
+}
+
+/* Folded: header.js sets .is-folded only when the actions do not fit beside the
+   header cards. The toggle fans them out inline over the cards, inside the header
+   row, so the open group never covers the navigation or a page's status strip. */
+.modern-header .header-actions.is-folded {
+  position: relative;
+}
+
+.modern-header .header-actions.is-folded .header-actions-toggle {
+  display: inline-flex;
+}
+
+.modern-header .header-actions.is-folded .header-actions-items {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: calc(100% + 4px);
+  z-index: var(--z-popover);
+  padding: 6px 8px;
+  border: 1px solid var(--header-border);
+  border-radius: var(--radius-xl);
+  background: var(--header-solid-bg);
+  box-shadow: var(--shadow-floating-md);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  translate: 0 -50%;
+  transform: scale(0.98);
+  transform-origin: calc(50% + var(--dir-sign) * 50%) center;
+  transition:
+    opacity var(--transition-base),
+    transform var(--transition-base),
+    visibility 0s linear var(--transition-base);
+}
+
+.modern-header .header-actions.is-folded.is-open .header-actions-items {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: scale(1);
+  transition:
+    opacity var(--transition-base),
+    transform var(--transition-base),
+    visibility 0s;
+}
+
+/* Bare glyphs: hover and the open menu brighten the glyph only. */
+.modern-header .header-action-btn,
+.modern-header .header-actions-toggle {
+  position: relative;
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.modern-header .header-action-btn:hover,
+.modern-header .header-actions-toggle:hover,
+.modern-header .header-actions-toggle[aria-expanded="true"] {
+  color: var(--text-primary);
+}
+
+.modern-header .action-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.modern-header .action-badge {
+  position: absolute;
+  top: -6px;
+  inset-inline-end: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: var(--error-color);
+  box-shadow: 0 2px 6px var(--shadow-md);
+  color: var(--header-text);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  animation: none;
+}
+
+.modern-header .action-badge[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modern-header,
+  .modern-header .brand-logo,
+  .modern-header .brand-text,
+  .modern-header .header-card,
+  .modern-header .header-action-btn,
+  .modern-header .header-actions-toggle,
+  .access-control {
+    transition: none;
+  }
+
+  .modern-header .bot-card[data-status="running"] .card-icon {
+    animation: none;
+  }
+}

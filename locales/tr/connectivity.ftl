@@ -1,0 +1,29 @@
+connectivity-probe-client-setup-failed = İstemci oluşturulamadı: { $detail }
+connectivity-probe-http-status = HTTP { $status }
+connectivity-probe-timeout = { $seconds } sn sonra zaman aşımı
+connectivity-probe-request-failed = İstek başarısız: { $detail }
+connectivity-probe-rpc-none = Yapılandırılmış RPC sağlayıcısı yok
+connectivity-probe-rpc-partial = { $healthy }/{ $total } RPC sağlayıcısı sağlıklı. Sağlıksız: { $unhealthy }
+connectivity-probe-rpc-all-unreachable = Tüm RPC sağlayıcılarına ({ $total }) ulaşılamıyor: { $unhealthy }
+connectivity-probe-internet-dns-failed = DNS kontrolü başarısız ancak HTTP çalışıyor: { $detail }
+connectivity-probe-internet-all-failed = DNS ve HTTP kontrolleri başarısız. DNS: { $dns }. HTTP: { $http }
+connectivity-probe-unknown = Bilinmeyen hata
+
+connectivity-endpoint-not-checked = Henüz kontrol edilmedi
+
+connectivity-service-checking = { -brand } hizmetine bağlanılıyor
+    .detail = Bağlantı doğrulandığında işlemler başlar.
+connectivity-service-ready = { -brand } hizmeti bağlı
+    .detail = Cüzdan sorguları ve işlemler screenerbot.io üzerinden yapılır.
+connectivity-service-signed-out = İşlemler duraklatıldı · Oturum kapalı
+    .detail = Devam etmek için giriş yapın. İşlemler duraklatıldığında açık pozisyonlar satılmaz.
+connectivity-service-reauthorize = İşlemler duraklatıldı · Yeniden giriş gerekli
+    .detail = Bu cihazın girişi henüz cüzdan sorgularına izin vermiyor. Devam etmek için yeniden giriş yapın.
+connectivity-service-busy = İşlemler duraklatıldı · Hizmet yoğun, yeniden deneniyor
+    .detail = İşlemler otomatik olarak devam eder. Duraklamaları önlemek için kendi RPC'nizi kullanın.
+connectivity-service-daily-limit = İşlemler duraklatıldı · Günlük limite ulaşıldı
+    .detail = Hesabınız { -brand } hizmetinin bugünkü limitine ulaştı. İşlemler 00:00 UTC'de ya da kendi RPC'nizle hemen devam eder.
+connectivity-service-unreachable = İşlemler duraklatıldı · screenerbot.io erişilemiyor
+    .detail = Bağlantı geri geldiğinde işlemler devam eder. İnternet bağlantınızı kontrol edin.
+connectivity-service-version = İşlemler duraklatıldı · Güncelleme gerekli
+    .detail = Bu sürüm artık { -brand } hizmeti tarafından desteklenmiyor. { $minimum } veya daha yeni bir sürüme güncelleyin.

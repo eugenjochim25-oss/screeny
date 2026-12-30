@@ -1,0 +1,120 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* Strategies Page Layout - Focused Stack Design
+
+   Page layout: the roster and the editor a roster row opens, one at a time. The editor is
+   split by concern (registered in templates.rs):
+   - strategies/editor.css           - editor toolbar, settings line, rules, test marks, footer
+   - strategies/condition_cards.css  - rule groups, condition rows, parameter fields
+   - strategies/modals.css           - condition catalog dialog
+   - strategies/ui_components.css    - kind colours, type badge, create dialog */
+
+#page-strategies {
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column;
+}
+
+.strategies-page {
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+  background: var(--background-color);
+  flex: 1;
+}
+
+/* ==========================================================================
+   Roster
+   ========================================================================== */
+/* The roster fills the sub-tab and is a size container, so its cells drop the
+   description line against the table's own width, not the window's. */
+.strategies-roster {
+  container: strategies-roster / inline-size;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.strategies-roster[hidden] {
+  display: none;
+}
+
+.strategy-roster-name {
+  display: block;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* A second line under a cell's value: a description, readiness or the other book. Rows
+   are two lines high, so neither line wraps: a name or description that does not fit
+   ends in an ellipsis, and a short detail sizes its column. */
+.strategy-roster-description,
+.strategy-roster-detail {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.strategy-roster-name,
+.strategy-roster-description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.strategy-roster-detail {
+  white-space: nowrap;
+}
+
+.strategy-roster-readiness[data-readiness="ready"] {
+  color: var(--semantic-success-text);
+}
+
+.strategy-roster-readiness[data-readiness="blocked"] {
+  color: var(--semantic-warning-text);
+}
+
+@container strategies-roster (width < 900px) {
+  .strategy-roster-description {
+    display: none;
+  }
+}
+
+.strategy-roster-status {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.strategy-roster-status[data-status="running"] {
+  color: var(--semantic-success-text);
+}
+
+.strategy-roster-status:is(
+    [data-status="live_paused"],
+    [data-status="paper_cash_short"],
+    [data-status="slots_full"],
+    [data-status="entry_monitor_off"],
+    [data-status="exit_monitor_off"],
+    [data-status="setup_required"]
+  ) {
+  color: var(--semantic-warning-text);
+}
+
+/* ==========================================================================
+   Main Editor Area
+   ========================================================================== */
+/* The editor is a size container: its toolbar collapses against the editor's width. */
+.strategy-editor {
+  container: strategy-editor / inline-size;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0; /* Prevent flex overflow */
+  background: var(--background-color);
+}
+
+.strategy-editor[hidden] {
+  display: none;
+}

@@ -1,0 +1,504 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* =============================================================================
+   TOKEN IDENTITY — shared asset logo / chip / full-mint component
+   Rendered by scripts/ui/token_identity.js. Used anywhere the dashboard names an
+   asset, so every surface shows the same logo, symbol, name and FULL mint.
+   ============================================================================= */
+
+/* Canonical identity type roles. Symbols stay readable in the interface sans;
+   names read as compact metadata in the data face. Surfaces own size/colour. */
+.token-symbol-type {
+  font-family: var(--font-sans) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+}
+
+.token-name-type {
+  font-family: var(--font-mono) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.03em !important;
+}
+
+/* --- Logo ---------------------------------------------------------------- */
+
+/* The frame is the ONE token avatar: a loaded logo fills it (and drops the surface,
+   below); without one it shows the letter avatar on a quiet filled surface, the same
+   on every table, dialog and list. */
+.ti-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  border-radius: var(--token-logo-radius, 3px);
+  background: var(--bg-tertiary);
+}
+
+.ti-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Loaded token artwork is always bare. Circle mode intentionally crops every
+   asset; Natural mode contains the original canvas so transparent round logos
+   remain round while opaque square artwork remains square. Tight wrappers keep
+   their fallback surface only when no usable image is present. */
+:root img.token-logo-artwork {
+  display: block;
+  border: 0;
+  border-radius: var(--token-logo-radius, 3px);
+  background: transparent;
+  box-shadow: none;
+  object-fit: var(--token-logo-fit, cover);
+}
+
+:root .token-logo-frame:has(> img.token-logo-artwork) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Brand glyph (the Solana logomark) — 101x88 on a transparent canvas, so cropping it
+   edge to edge like a square provider avatar cuts the mark off. Inset it and letterbox
+   it inside the selected logo frame so the WHOLE mark is visible.
+
+   The inset MUST be em-based, never a percentage: percentage padding resolves against
+   the CONTAINING BLOCK's width, not the element's own, so on a wide row a `padding: 22%`
+   grew this fixed 22px box to the padding sum (~270px) and — under border-box — left a
+   zero-size content area, i.e. a huge empty circle with no logo in it. Each size class
+   sets font-size equal to its box size, so 0.16em is a constant proportional inset. */
+.ti-logo-brand {
+  --token-logo-fit: contain;
+
+  padding: 0.16em;
+}
+
+.ti-logo-brand img {
+  object-fit: contain;
+}
+
+/* The letter avatar sits after the <img>; it is only revealed when the image is
+   absent or removed by its onerror handler (so a dead provider URL degrades to a
+   letter instead of a broken-image glyph). */
+.ti-logo img + .ti-logo-fallback {
+  display: none;
+}
+
+.ti-logo-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 0.6em;
+  line-height: 1;
+}
+
+.ti-logo-xs {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.ti-logo-sm {
+  width: 22px;
+  height: 22px;
+  font-size: 22px;
+}
+
+.ti-logo-md {
+  width: 32px;
+  height: 32px;
+  font-size: 32px;
+}
+
+.ti-logo-lg {
+  width: 44px;
+  height: 44px;
+  font-size: 44px;
+}
+
+.ti-logo-xl {
+  width: 48px;
+  height: 48px;
+  font-size: 48px;
+}
+
+.ti-logo-table {
+  width: var(--token-table-logo-size);
+  height: var(--token-table-logo-size);
+  font-size: var(--token-table-logo-size);
+}
+
+/* --- Chip ---------------------------------------------------------------- */
+
+.ti-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ti-chip-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ti-chip-symbol {
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
+.ti-chip-md .ti-chip-symbol,
+.ti-chip-lg .ti-chip-symbol {
+  font-size: 0.95rem;
+}
+
+.ti-chip-name {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ti-chip-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* With its mint the chip reads as two lines: symbol and name, then the address. */
+.ti-chip-addressed {
+  align-items: flex-start;
+}
+
+/* The text column sits at the top either way; taking part in baseline alignment
+   makes the symbol line the chip's baseline, so a baseline-aligned line of text
+   beside the chip meets the symbol rather than the logo. */
+.ti-chip-addressed .ti-chip-text {
+  flex: 1;
+  align-self: first baseline;
+}
+
+.ti-chip-addressed .ti-chip-head {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+}
+
+/* --- Full address (mint, account, pool, program, signature) ---------------- */
+
+/* An address is never cropped and never wraps. Cropping makes two different
+   tokens or accounts look alike; a wrapped one cannot be compared at a glance.
+   It keeps ONE line and its font fits that line: the element is a size
+   container, so 100cqi is the width the layout gave it, and the value's size is
+   that width over the glyph count (JetBrains Mono advances 0.6em per glyph; 0.61
+   absorbs rounding). The size stays between a legible floor and the surface's
+   own size, `--ti-address-size`, which any ancestor may set. The element asks
+   for the width its full size needs and never accepts less than the floor
+   needs, so a flex row, a grid track or a table column sizes itself around it.
+   `addressFloorWidth()` in token_identity.js mirrors these numbers for DataTable
+   column minimums; tools/tests/address_fit.test.mjs keeps the two in step. */
+.ti-address {
+  --ti-address-actions: 26px;
+  --ti-address-glyphs: calc(var(--ti-address-chars, 44) * 0.61);
+
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  container-type: inline-size;
+  inline-size: calc(
+    var(--ti-address-glyphs) * var(--ti-address-size, 0.75rem) + var(--ti-address-actions)
+  );
+  min-inline-size: calc(var(--ti-address-glyphs) * 9px + var(--ti-address-actions));
+  max-inline-size: 100%;
+}
+
+.ti-address-plain {
+  --ti-address-actions: 0px;
+}
+
+.ti-address-value {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: clamp(
+    9px,
+    (100cqi - var(--ti-address-actions)) / var(--ti-address-glyphs),
+    var(--ti-address-size, 0.75rem)
+  );
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  /* Base58 is case-sensitive and the fit geometry assumes untracked glyphs, so the
+     value never inherits a label's casing or tracking. */
+  letter-spacing: 0;
+  text-decoration: none;
+  text-transform: none;
+  white-space: nowrap;
+  user-select: text;
+}
+
+a.ti-address-value:hover {
+  color: var(--primary-color);
+  text-decoration: underline;
+}
+
+.ti-address-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color var(--transition-fast);
+}
+
+/* Bare glyph: hover changes only its colour, never a tile behind it. */
+.ti-address-copy:hover {
+  color: var(--text-primary);
+}
+
+.ti-address-copy i {
+  font-size: 11px;
+}
+
+/* The 20px hit area overlaps the line above and below, so the button never makes an address line taller than its text. */
+.ti-address .ti-address-copy {
+  margin-block: -2px;
+}
+
+/* --- Named address (a label above its full address) ----------------------- */
+
+/* A wallet or account row: its name, then the address on its own line. The name
+   may crop; the address never does. */
+.ti-named-address {
+  --ti-address-size: 0.7rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ti-named-address-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Inline (logo + symbol) ---------------------------------------------- */
+
+.ti-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ti-inline-symbol {
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+/* A logo placeholder with no text shows a bare glyph: icons never sit on a tile. */
+:root .token-logo.token-logo-glyph,
+:root .ti-logo-fallback.token-logo-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+:root .token-logo-glyph > i {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* --- Table token column with row controls --------------------------------- */
+
+/* At rest the identity uses the whole column. On row hover or focus the icon-only
+   actions fade in over the cell's end and the identity yields their width, so the
+   ellipsis always reflects the space actually left. Coarse pointers keep them shown.
+   The actions only fade: an offset at rest would sit past the cell's end and widen
+   its scroll width beyond the column. The row cell does not clip: its actions' focus
+   rings paint into the table cell's padding, which clips, and the text ellipsizes in
+   its own lines. */
+.ti-row-cell {
+  --ti-row-actions-width: 0px;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  max-height: 100%;
+}
+
+.ti-row-cell--actions-1 {
+  --ti-row-actions-width: 28px;
+}
+
+.ti-row-cell--actions-2 {
+  --ti-row-actions-width: 56px;
+}
+
+.ti-row-cell--actions-3 {
+  --ti-row-actions-width: 84px;
+}
+
+.ti-row-cell__identity {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-inline-end: 0;
+  transition: padding-inline-end 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Tags that cannot shrink stop at the meta's end instead of running under the row
+   actions. The clip reaches one focus ring past the text on every side, so the ring of
+   a tag that is a button (a copy task's origin, on the bottom line) is never cut: the
+   padding that widens the clip box is given back by an equal negative margin, so the
+   layout is unchanged. `overflow-clip-margin` cannot carry it; Chromium drops a
+   `calc()` there. */
+.ti-row-cell__meta {
+  --ti-meta-ring-room: calc(2 * var(--focus-ring-width));
+
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: calc(-1 * var(--ti-meta-ring-room));
+  padding: var(--ti-meta-ring-room);
+  overflow: clip;
+}
+
+/* Each line shrinks its own text and ellipses it; badges and tags beside the text
+   never shrink, so a long symbol or name cannot clip them away. */
+.ti-row-cell__line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ti-row-cell__symbol,
+.ti-row-cell__name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ti-row-cell__symbol {
+  color: var(--text-primary);
+}
+
+.ti-row-cell__sub {
+  color: var(--text-secondary);
+  font-size: 0.85em;
+}
+
+.ti-row-cell__name {
+  font-family: var(--font-mono);
+  letter-spacing: -0.03em;
+}
+
+.ti-row-cell__line > :not(.ti-row-cell__symbol, .ti-row-cell__name) {
+  flex-shrink: 0;
+}
+
+.ti-row-cell__actions {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 0;
+  display: inline-flex;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: opacity 120ms ease;
+}
+
+.data-table tbody tr:hover .ti-row-cell__identity,
+.data-table tbody tr:focus-within .ti-row-cell__identity {
+  padding-inline-end: var(--ti-row-actions-width);
+}
+
+.data-table tbody tr:hover .ti-row-cell__actions,
+.data-table tbody tr:focus-within .ti-row-cell__actions,
+.ti-row-cell__actions:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .ti-row-cell__identity {
+    padding-inline-end: var(--ti-row-actions-width);
+  }
+
+  .ti-row-cell__actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ti-row-cell__identity,
+  .ti-row-cell__actions {
+    transition: none;
+  }
+}
+
+/* Row controls are the shared bare icon button (`.btn-icon`) at the row's 28px hit
+   area; the glyph colour names the action. */
+.ti-row-cell__actions .btn-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.ti-row-cell__actions .btn-icon i {
+  font-size: 0.95rem;
+}
+
+.ti-row-cell__actions .btn-icon[data-action="buy"]:not(:disabled) {
+  color: var(--success-color);
+}
+
+.ti-row-cell__actions .btn-icon[data-action="add"]:not(:disabled) {
+  color: var(--info-color);
+}
+
+.ti-row-cell__actions .btn-icon:is([data-action="sell"], .danger):not(:disabled) {
+  color: var(--error-color);
+}
+
+/* A row control whose menu is open keeps its hover colour while the menu is up. */
+.ti-row-cell__actions .btn-icon.active {
+  color: var(--text-primary);
+}

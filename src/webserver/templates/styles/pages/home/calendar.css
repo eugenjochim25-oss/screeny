@@ -1,0 +1,401 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* Home portfolio activity calendar. */
+
+/* ===== Calendar card ===== */
+.calendar-header {
+  gap: 0.5rem;
+}
+
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* Sized to the shared header height (`.workspace-header`). */
+.calendar-nav .btn-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.calendar-month-label {
+  /* Fixed width sized for the longest label ("September 2026") so the prev/next
+     buttons never shift when the month name length changes. */
+  width: 15ch;
+  flex-shrink: 0;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-family: var(--font-data);
+}
+
+/* Seven days and the week's total. */
+.calendar-weekdays,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(0, 0.9fr);
+  gap: 1px;
+}
+
+.calendar-weekdays {
+  flex-shrink: 0;
+  margin-bottom: 1px;
+}
+
+.calendar-weekdays span {
+  padding-inline-start: 0.4rem;
+  overflow: hidden;
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  white-space: nowrap;
+}
+
+.calendar-weekdays .calendar-week-head {
+  padding-inline: 0 0.4rem;
+  text-align: end;
+}
+
+/* Short rows: a day is its number and its tint, its figures open in the day detail.
+   The rows share the room the section has and never shrink below that height, so the
+   month summary always sits directly under the last week. */
+.calendar-grid {
+  grid-auto-rows: minmax(1.9rem, 1fr);
+  flex: 1 0 auto;
+  background: var(--border-color);
+}
+
+.calendar-cell,
+.calendar-week {
+  --cell-base: var(--bg-secondary);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.3rem 0.4rem;
+  background: var(--cell-base);
+  border: 0;
+  overflow: hidden;
+  transition: background-color var(--transition-fast);
+}
+
+/* In light theme --bg-secondary == --bg-card (both white), so cells take a subtle
+   fill to define the grid. */
+[data-theme="light"] .calendar-cell {
+  --cell-base: var(--bg-card-hover);
+}
+
+/* A traded day is its own fill tinted toward the profit or loss colour by
+   `--cell-tint` (set per cell from the day's share of the month's largest move); a day
+   without trades keeps the plain fill. Cells stay opaque: the grid paints its 1px gaps
+   with the border colour, so a translucent cell would show that colour through. */
+.calendar-cell.profit {
+  background: color-mix(in srgb, var(--badge-online) var(--cell-tint, 0%), var(--cell-base));
+}
+
+.calendar-cell.loss {
+  background: color-mix(in srgb, var(--badge-error) var(--cell-tint, 0%), var(--cell-base));
+}
+
+/* Dark theme cells sit one step below the hover fill; light theme cells already use it. */
+.calendar-cell[data-date]:hover {
+  --cell-base: var(--bg-card-hover);
+}
+
+/* Blanks before the 1st and after the last day, days not yet reached and the week
+   column take the out-of-month fill. */
+.calendar-cell.blank,
+.calendar-cell.future,
+.calendar-week {
+  --cell-base: var(--bg-primary);
+}
+
+.calendar-cell.no-trades > *,
+.calendar-cell.skeleton > * {
+  opacity: 0.7;
+}
+
+.calendar-cell.future > * {
+  opacity: 0.4;
+}
+
+/* Day number: top-start marker. Today is a filled pill in the primary button
+   colour, whose white figure reads in both themes. */
+.calendar-cell .cell-day {
+  align-self: flex-start;
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  line-height: 1.15;
+}
+
+.calendar-cell.today .cell-day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  margin-block: -0.1rem 0;
+  margin-inline: -0.1rem 0;
+  padding: 0 0.2rem;
+  background: var(--button-primary-bg);
+  color: var(--text-on-fill);
+  font-weight: 700;
+  border-radius: 999px;
+}
+
+/* The week's realized P&L, at the foot of its cell in its tone. */
+.cell-pnl {
+  margin-top: auto;
+  overflow: hidden;
+  font-family: var(--font-data);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+}
+
+.calendar-week {
+  align-items: flex-end;
+}
+
+.calendar-week.profit .cell-pnl {
+  color: var(--semantic-success-text);
+}
+
+.calendar-week.loss .cell-pnl {
+  color: var(--semantic-error-text);
+}
+
+/* ===== Calendar month summary =====
+   A grid that wraps whole: five across, then 3 + 2 (on a six-column track), then
+   2 + 2 + 1, by the width the calendar section has. Five across, each column takes
+   its content's width before the spare room is shared, so the long best-day value is
+   not cut at the panel edge while the counts beside it keep only what they need. A
+   track narrower than its value cuts it with an ellipsis, never into the next stat. */
+.calendar-summary {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: repeat(5, auto);
+  border-top: 1px solid var(--border-color);
+}
+
+.calendar-summary-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  padding-block: 0.5rem;
+  padding-inline: 0.75rem;
+  white-space: nowrap;
+}
+
+.calendar-summary-stat:first-child {
+  padding-inline-start: 0;
+}
+
+.calendar-summary-stat:not(:first-child) {
+  border-inline-start: 1px solid var(--border-color);
+}
+
+@container calendar (width < 46rem) {
+  .calendar-summary {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .calendar-summary-stat {
+    grid-column: span 2;
+  }
+
+  .calendar-summary-stat:nth-child(n + 4) {
+    grid-column: span 3;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .calendar-summary-stat:nth-child(4) {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+}
+
+@container calendar (width < 24rem) {
+  .calendar-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .calendar-summary-stat,
+  .calendar-summary-stat:nth-child(n + 4) {
+    grid-column: span 1;
+  }
+
+  .calendar-summary-stat:nth-child(n + 3) {
+    border-top: 1px solid var(--border-color);
+  }
+
+  .calendar-summary-stat:nth-child(odd) {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+
+  .calendar-summary-stat:nth-child(even) {
+    padding-inline-start: 0.75rem;
+    border-inline-start: 1px solid var(--border-color);
+  }
+
+  .calendar-summary-stat:last-child {
+    grid-column: span 2;
+  }
+}
+
+.calendar-summary-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--label-size);
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.calendar-summary-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-data);
+  font-size: var(--value-size);
+  font-weight: 700;
+  color: var(--text-primary);
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+}
+
+.calendar-summary-value.profit {
+  color: var(--badge-online);
+}
+
+.calendar-summary-value.loss {
+  color: var(--badge-error);
+}
+
+.calendar-best-date {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* A phone keeps the seven days only; a day's detail opens on a tap. */
+@media (width <= 640px) {
+  .calendar-weekdays,
+  .calendar-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .calendar-week,
+  .calendar-weekdays .calendar-week-head {
+    display: none;
+  }
+
+  .calendar-weekdays span {
+    padding-inline-start: 0.25rem;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* ===== Day detail popover (hover, keyboard focus or tap) ===== */
+.cal-day-popover {
+  position: fixed;
+  z-index: var(--z-app-tooltip, 10090);
+  min-width: 12rem;
+  max-width: min(16rem, calc(100vw - 16px));
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg, 8px);
+  box-shadow: var(--shadow-floating-md, 0 8px 24px rgb(0 0 0 / 0.35));
+  font-family: var(--font-data, var(--font-mono));
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(3px);
+  transition:
+    opacity var(--transition-fast, 0.15s) ease,
+    transform var(--transition-fast, 0.15s) ease;
+}
+
+.cal-day-popover--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cal-pop-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.cal-pop-date {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.cal-pop-year {
+  font-size: 0.62rem;
+  font-weight: 600;
+  opacity: 0.55;
+}
+
+.cal-pop-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.55rem 0.7rem;
+}
+
+.cal-pop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.cal-pop-label {
+  color: var(--text-secondary);
+  opacity: 0.85;
+  font-size: 0.58rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cal-pop-val {
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+}
+
+/* Popover now follows the theme surface (--bg-card), so use the semantic P&L
+   tokens which flip readable in both light and dark. */
+.cal-pop-val.profit {
+  color: var(--badge-online);
+}
+
+.cal-pop-val.loss {
+  color: var(--badge-error);
+}

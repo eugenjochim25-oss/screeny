@@ -1,0 +1,146 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1
+ *
+ * Floating UI tokens - the layers, surfaces, shadows and motion that dropdowns, popovers and
+ * menus draw from, and the one look every menu wears. */
+
+/* =============================================================================
+   CSS Custom Properties for Floating UI
+   ============================================================================= */
+
+:root {
+  /* ==========================================================================
+     Z-Index Hierarchy (organized layers)
+     Complete z-index system for all floating UI
+     ========================================================================== */
+  --z-header: 1000;
+  --z-dropdown: 1000;
+  --z-select: 1000;
+  --z-tooltip: 1500;
+  --z-popover: 2000;
+
+  /* The featured row is dashboard chrome: above page content but BELOW
+     every overlay (notification panel, dialogs, menus) so it never covers them.
+     Only the bottom status bar (--z-status-bar) stays above it. */
+  --z-featured-row: 800;
+
+  /* The status bar is window chrome like the header: above page content and its
+     popovers, BELOW every overlay, so a scrim darkens it with the rest of the window.
+     The full-screen views (Featured, token, transaction and position details) end at
+     its top edge instead of covering it, so it stays visible and usable under them. */
+  --z-status-bar: 8900;
+  --z-notification-panel: 9000;
+
+  /* The featured DIALOG is a full-screen view, not a modal on top of one: token
+     details (and every other dialog) open FROM it and must stack ABOVE it, so it
+     sits at the bottom of the dialog stack -- below --z-dialog-overlay. Raising it
+     above --z-dialog would force it to be destroyed before a dialog could show,
+     which is why closing token details used to dump the user on the page below. */
+  --z-featured-dialog: 9500;
+  --z-dialog: 10000;
+  --z-dialog-overlay: 9999;
+  --z-trade-dialog: 10001;
+  --z-hint-popover: 10001;
+  --z-confirmation: 10002;
+  --z-confirmation-dialog: 10003;
+  /* Search sits on the featured layer's side of the dialog stack, below every
+     dialog: token details, a trade or a confirmation opened from a search row
+     stacks ABOVE it, and closing that dialog returns the user to the search. */
+  --z-search-dialog: 9600;
+  --z-context-menu-overlay: 10005;
+  --z-context-menu: 10006;
+  --z-pool-selector-overlay: 10005;
+  --z-pool-selector: 10005;
+  --z-toast: 10010;
+
+  /* Hover tooltip sits above dialogs/menus/toasts so a clamped value is always
+     readable. */
+  --z-app-tooltip: 10090;
+  --z-exit-dialog: 10100;
+  --z-setup: 50000;
+  --z-onboarding: 50000;
+  /* While the first-run screens cover the dashboard (`body.initialization-mode`), the
+     select lists and toasts they open stack above them, still below the splash. */
+  --z-first-run-menu: 50010;
+  --z-first-run-toast: 50020;
+  --z-splash: 99000;
+  --z-lockscreen: 100000;
+
+  /* Promo Studio annotations. Above EVERYTHING, lockscreen included: the layer
+     only exists under --promo-capture, and its whole job is to point at whatever
+     is currently on top. */
+  --z-promo-capture: 200000;
+
+  /* Every menu portaled to the body (select lists, action and row menus): above
+     dialogs and context menus, below toasts, app tooltips, setup and lockscreen. */
+  --z-menu-portal: 10008;
+
+  /* ==========================================================================
+     Overlay Background
+     ========================================================================== */
+  --floating-overlay-bg: rgb(0, 0, 0, 0.6);
+
+  /* ==========================================================================
+     Floating Panel Backgrounds
+     ========================================================================== */
+  --floating-bg: var(--bg-secondary);
+  --floating-border: var(--border-color);
+
+  /* ==========================================================================
+     Box Shadows (3 levels)
+     ========================================================================== */
+  --shadow-floating-sm: 0 4px 16px rgb(0, 0, 0, 0.12);
+  --shadow-floating-md: 0 8px 32px rgb(0, 0, 0, 0.16),
+                        0 0 0 1px rgb(0, 0, 0, 0.05);
+  --shadow-floating-lg: 0 12px 48px -12px rgb(0, 0, 0, 0.4),
+                        0 8px 24px -4px rgb(0, 0, 0, 0.2);
+
+  /* ==========================================================================
+     Backdrop Blur
+     ========================================================================== */
+  --floating-blur-sm: blur(8px);
+
+  /* ==========================================================================
+     Animation Timing
+     ========================================================================== */
+  --floating-duration: 0.2s;
+  --floating-easing: cubic-bezier(0.4, 0, 0.2, 1);
+  --floating-easing-bounce: cubic-bezier(0.16, 1, 0.3, 1);
+  --floating-easing-out: ease-out;
+
+  /* ==========================================================================
+     Menus: every select list, action menu and context menu is one flat surface
+     with edge-to-edge rows. A select's list continues its field
+     (`ui/custom_select.css`); every other menu floats apart from its trigger.
+     ========================================================================== */
+  --menu-bg: var(--bg-secondary);
+  --menu-border: var(--border-color);
+  --menu-radius: var(--radius-md);
+  --menu-shadow: var(--shadow-floating-md);
+  --menu-padding-block: 4px;
+  --menu-max-height: 400px;
+  --menu-enter: translateY(-4px) scaleY(0.985);
+  --menu-enter-above: translateY(4px) scaleY(0.985);
+  --menu-transition:
+    opacity var(--floating-duration) var(--floating-easing),
+    transform var(--floating-duration) var(--floating-easing),
+    visibility var(--floating-duration);
+  --menu-item-min-height: 32px;
+  --menu-item-padding: 6px 12px;
+  --menu-item-gap: 8px;
+  --menu-item-font-size: 0.8125rem;
+  --menu-item-icon-size: 0.875rem;
+  --menu-item-icon-color: var(--text-secondary);
+  --menu-item-hover-bg: var(--bg-card-hover);
+  --menu-item-danger-hover-bg: var(--danger-alpha-10);
+}
+
+/* Dark Theme Overrides */
+[data-theme="dark"] {
+  --floating-overlay-bg: rgb(0, 0, 0, 0.7);
+  --shadow-floating-sm: 0 4px 16px rgb(0, 0, 0, 0.3);
+  --shadow-floating-md: 0 8px 32px rgb(0, 0, 0, 0.4),
+                        0 0 0 1px rgb(255, 255, 255, 0.05);
+  --shadow-floating-lg: 0 12px 48px -12px rgb(0, 0, 0, 0.7),
+                        0 8px 24px -4px rgb(0, 0, 0, 0.5);
+}

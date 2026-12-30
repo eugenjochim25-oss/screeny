@@ -1,0 +1,319 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* =============================================================================
+   Context menu: the one menu look from floating.css, opened at the pointer. The
+   script writes the transform origin at the corner nearest the pointer and marks
+   a menu that flipped above it with `.menu-above`.
+   ============================================================================= */
+
+/* Menu Overlay - captures clicks outside */
+.context-menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-context-menu-overlay);
+  pointer-events: auto;
+}
+
+/* Main Menu Container */
+.context-menu {
+  position: fixed;
+  z-index: var(--z-context-menu);
+  min-width: 200px;
+  max-width: 300px;
+  padding-block: var(--menu-padding-block);
+  background: var(--menu-bg);
+  border: 1px solid var(--menu-border);
+  border-radius: var(--menu-radius);
+  box-shadow: var(--menu-shadow);
+  opacity: 0;
+  transform: var(--menu-enter);
+  transition: var(--menu-transition);
+  font-family: var(--font-sans);
+  font-size: var(--menu-item-font-size);
+  user-select: none;
+
+  /* Inert until shown and while fading out: a closing menu takes no click or hover. */
+  pointer-events: none;
+}
+
+.context-menu.menu-above {
+  transform: var(--menu-enter-above);
+}
+
+.context-menu.visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* Menu Items */
+.context-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--menu-item-gap);
+  min-height: var(--menu-item-min-height);
+  padding: var(--menu-item-padding);
+  color: var(--text-primary);
+  cursor: default;
+  transition: background var(--transition-fast);
+  position: relative;
+}
+
+.context-menu-item:hover,
+.context-menu-item:focus-visible,
+.context-menu-item.active {
+  background: var(--menu-item-hover-bg);
+}
+
+/* Disabled Items */
+.context-menu-item.disabled {
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.context-menu-item.disabled .context-menu-icon {
+  opacity: 0.4;
+}
+
+/* Destructive and buy items carry their colour on the text and a tint of it on hover. */
+.context-menu-item.danger {
+  color: var(--error-color);
+}
+
+.context-menu-item.danger:hover,
+.context-menu-item.danger:focus-visible,
+.context-menu-item.danger.active {
+  background: var(--menu-item-danger-hover-bg);
+}
+
+.context-menu-item.success {
+  color: var(--success-color);
+}
+
+.context-menu-item.success:hover,
+.context-menu-item.success:focus-visible,
+.context-menu-item.success.active {
+  background: var(--success-alpha-10);
+}
+
+/* Icon Container */
+.context-menu-icon {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--menu-item-icon-color);
+}
+
+.context-menu-item:is(.danger, .success) .context-menu-icon {
+  color: inherit;
+}
+
+/* Lucide font icons */
+.context-menu-icon i {
+  font-size: var(--menu-item-icon-size);
+  line-height: 1;
+}
+
+/* Legacy SVG support */
+.context-menu-icon svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.75;
+}
+
+/* Checkmark for selected items */
+.context-menu-icon.check {
+  color: var(--success-color);
+}
+
+/* Label */
+.context-menu-label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Keyboard Shortcut */
+.context-menu-shortcut {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-inline-start: auto;
+  padding-inline-start: 16px;
+  font-family: inherit;
+}
+
+/* Submenu Arrow */
+.context-menu-submenu-arrow {
+  width: 12px;
+  height: 12px;
+  margin-inline-start: auto;
+  color: var(--text-muted);
+}
+
+.context-menu-submenu-arrow i {
+  font-size: 12px;
+  line-height: 1;
+}
+
+.context-menu-submenu-arrow svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Separator */
+.context-menu-separator {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--menu-border);
+}
+
+/* Section Header */
+.context-menu-header {
+  padding-block: 6px 4px;
+  padding-inline: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: default;
+}
+
+/* Submenu Container */
+.context-menu-submenu {
+  position: absolute;
+  inset-inline-start: 100%;
+  top: calc(-1px - var(--menu-padding-block));
+  margin-inline-start: 2px;
+  min-width: 180px;
+  padding-block: var(--menu-padding-block);
+  /* Never exceed the frame: a long submenu (e.g. "View on Explorer") scrolls instead
+     of running off-screen. JS also shifts it up to stay fully visible. */
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  background: var(--menu-bg);
+  border: 1px solid var(--menu-border);
+  border-radius: var(--menu-radius);
+  box-shadow: var(--menu-shadow);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(calc(var(--dir-sign) * -4px));
+  transition: var(--menu-transition);
+}
+
+.context-menu-item:hover > .context-menu-submenu,
+.context-menu-item.active > .context-menu-submenu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+}
+
+/* Submenu opens toward the inline start when the inline-end side has no room */
+.context-menu-submenu.flipped,
+.context-menu.submenus-flipped .context-menu-submenu {
+  inset-inline: auto 100%;
+  margin-inline: 0 2px;
+  transform: translateX(calc(var(--dir-sign) * 4px));
+}
+
+.context-menu-item:hover > .context-menu-submenu.flipped,
+.context-menu-item.active > .context-menu-submenu.flipped,
+.context-menu-item.submenu-open > .context-menu-submenu.flipped,
+.context-menu.submenus-flipped .context-menu-item:hover > .context-menu-submenu,
+.context-menu.submenus-flipped .context-menu-item.submenu-open > .context-menu-submenu {
+  transform: translateX(0);
+}
+
+/* Submenu open state (for programmatic control) */
+.context-menu-item.submenu-open > .context-menu-submenu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+}
+
+/* Badge/Tag in menu item */
+.context-menu-badge {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-alpha-20);
+  color: var(--primary-color);
+  font-weight: 500;
+  margin-inline-start: 8px;
+}
+
+/* Token Info Preview in Context Menu */
+/* The token the menu acts on: a header row set off from the actions by a hairline. */
+.context-menu-token-preview {
+  display: flex;
+  align-items: center;
+  gap: var(--menu-item-gap);
+  padding: var(--menu-item-padding);
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--menu-border);
+  cursor: default;
+}
+
+.context-menu-token-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--token-logo-radius, 3px);
+  background: var(--bg-card-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+.context-menu-token-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.context-menu-token-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.context-menu-token-symbol {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.context-menu-token-name {
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .context-menu,
+  .context-menu-submenu {
+    transition: none;
+  }
+}
+
+/* High Contrast */
+@media (prefers-contrast: more) {
+  .context-menu {
+    border-width: 2px;
+  }
+
+  .context-menu-item:hover {
+    outline: 2px solid currentcolor;
+    outline-offset: -2px;
+  }
+}

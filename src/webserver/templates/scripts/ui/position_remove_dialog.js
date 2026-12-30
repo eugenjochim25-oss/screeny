@@ -1,0 +1,270 @@
+// Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+// SPDX-License-Identifier: BUSL-1.1
+//
+
+/**
+ * Position Remove Dialog
+ *
+ * Lets the user remove a position from the dashboard in one of two modes:
+ *   - Archive (DEFAULT): reversible. Hides it from Open/Closed into the Archived
+ *     tab. Nothing is sold; trades/transactions are kept.
+ *   - Permanent delete: irreversible hard-delete of the position and its history.
+ *
+ * For a position that is still OPEN, an extra warning explains that removing it
+ * frees the trade slot and stops tracking but does NOT sell the token.
+ *
+ * Follows the structure/animation of confirmation_dialog.js and the visual
+ * language of the trade dialog. Resolves to { confirmed, mode } where mode is
+ * "archive" | "delete". Cancel/backdrop/Esc resolve { confirmed: false }.
+ */
+
+import { playClick } from "../core/sounds.js";
+import { pushEscapeHandler } from "../core/escape_stack.js";
+import { renderAddress } from "./token_identity.js";
+import { renderNotice } from "./notice.js";
+
+const escapeHTML = (str) => {
+  const div = document.createElement("div");
+  div.textContent = str == null ? "" : String(str);
+  return div.innerHTML;
+};
+
+class PositionRemoveDialog {
+  static activeDialog = null;
+
+  /**
+   * @param {Object} config
+   * @param {string} config.symbol - Token symbol
+   * @param {string} config.mint - Token mint
+   * @param {boolean} [config.isOpen=false] - Whether the position is still open
+   * @returns {Promise<{confirmed: boolean, mode: ('archive'|'delete')}>}
+   */
+  static async show(config) {
+    if (PositionRemoveDialog.activeDialog) {
+      PositionRemoveDialog.activeDialog.destroy();
+    }
+    return new Promise((resolve) => {
+      const dialog = new PositionRemoveDialog(config, resolve);
+      PositionRemoveDialog.activeDialog = dialog;
+      dialog.render();
+    });
+  }
+
+  constructor(config, resolver) {
+    this.config = {
+      symbol: config.symbol || "?",
+      mint: config.mint || "",
+      isOpen: config.isOpen === true,
+    };
+    this.resolver = resolver;
+    this.element = null;
+    this.backdrop = null;
+    // Archive is the safe default.
+    this.mode = "archive";
+  }
+
+  render() {
+    this.backdrop = document.createElement("div");
+    this.backdrop.className = "position-remove-backdrop";
+    this.backdrop.setAttribute("role", "presentation");
+
+    this.element = document.createElement("div");
+    this.element.className = "position-remove-dialog";
+    this.element.dataset.mode = this.mode;
+    this.element.setAttribute("role", "dialog");
+    this.element.setAttribute("aria-modal", "true");
+    this.element.setAttribute("aria-labelledby", "position-remove-title");
+
+    const sym = escapeHTML(this.config.symbol);
+
+    const openWarning = this.config.isOpen
+      ? renderNotice({
+          variant: "warning",
+          messageHtml: I18n.markup("positions-remove-open-warning"),
+        })
+      : "";
+
+    this.element.innerHTML = `
+      <div class="position-remove-header">
+        <h3 class="position-remove-title" id="position-remove-title" data-l10n-id="positions-remove-title"></h3>
+        <p class="position-remove-subtitle">${sym}</p>
+        ${this.config.mint ? renderAddress(this.config.mint, { plain: true }) : ""}
+      </div>
+
+      ${openWarning}
+
+      <fieldset class="position-remove-choices" data-l10n-id="positions-remove-modes">
+        <label class="position-remove-choice" data-mode="archive">
+          <input type="radio" name="position-remove-mode" value="archive" checked>
+          <span class="position-remove-choice-icon"><i class="icon-archive" aria-hidden="true"></i></span>
+          <span class="position-remove-choice-body">
+            <span class="position-remove-choice-title"><span data-l10n-id="positions-remove-archive"></span> <span class="position-remove-badge" data-l10n-id="positions-remove-recommended"></span></span>
+            <span class="position-remove-choice-desc" data-l10n-id="positions-remove-archive-description"></span>
+          </span>
+        </label>
+
+        <label class="position-remove-choice" data-mode="delete">
+          <input type="radio" name="position-remove-mode" value="delete">
+          <span class="position-remove-choice-icon"><i class="icon-trash-2" aria-hidden="true"></i></span>
+          <span class="position-remove-choice-body">
+            <span class="position-remove-choice-title" data-l10n-id="positions-remove-delete"></span>
+            <span class="position-remove-choice-desc" data-l10n-id="positions-remove-delete-description"></span>
+          </span>
+        </label>
+      </fieldset>
+
+      <div class="position-remove-danger" hidden>
+        ${renderNotice({ variant: "error", messageHtml: I18n.markup("positions-remove-danger") })}
+      </div>
+
+      <div class="position-remove-footer">
+        <button type="button" class="position-remove-btn position-remove-btn--cancel" data-action="cancel" data-l10n-id="common-action-cancel"></button>
+        <button type="button" class="position-remove-btn position-remove-btn--confirm" data-action="confirm">
+          <span class="position-remove-confirm-label"></span>
+        </button>
+      </div>
+    `;
+
+    I18n.localizeTree(this.element);
+    this._attachEventListeners();
+
+    document.body.appendChild(this.backdrop);
+    document.body.appendChild(this.element);
+
+    requestAnimationFrame(() => {
+      this.backdrop.classList.add("position-remove-backdrop--visible");
+      this.element.classList.add("position-remove-dialog--visible");
+    });
+
+    setTimeout(() => {
+      this.element.querySelector('[data-action="confirm"]')?.focus();
+    }, 100);
+
+    this._trapFocus();
+    this._syncMode();
+  }
+
+  _attachEventListeners() {
+    this._clickHandler = (e) => {
+      const actionBtn = e.target.closest("[data-action]");
+      if (actionBtn) {
+        if (actionBtn.dataset.action === "confirm") this._handleConfirm();
+        else this._handleCancel();
+      }
+    };
+    this.element.addEventListener("click", this._clickHandler);
+
+    this._changeHandler = (e) => {
+      const choice = e.target.closest('input[name="position-remove-mode"]');
+      if (!choice) return;
+      this.mode = choice.value === "delete" ? "delete" : "archive";
+      this._syncMode();
+    };
+    this.element.addEventListener("change", this._changeHandler);
+
+    this._backdropHandler = () => this._handleCancel();
+    this.backdrop.addEventListener("click", this._backdropHandler);
+    this._releaseEscape = pushEscapeHandler(() => this._handleCancel());
+  }
+
+  /** Reflect the selected mode in the choices, danger banner, and confirm button. */
+  _syncMode() {
+    if (!this.element) return;
+    this.element.dataset.mode = this.mode;
+
+    this.element.querySelectorAll('input[name="position-remove-mode"]').forEach((input) => {
+      input.checked = input.value === this.mode;
+    });
+
+    const danger = this.element.querySelector(".position-remove-danger");
+    if (danger) danger.hidden = this.mode !== "delete";
+
+    const confirmBtn = this.element.querySelector(".position-remove-btn--confirm");
+    const label = this.element.querySelector(".position-remove-confirm-label");
+    if (confirmBtn && label) {
+      const isDelete = this.mode === "delete";
+      confirmBtn.classList.toggle("is-danger", isDelete);
+      label.textContent = isDelete
+        ? I18n.t("positions-delete-confirm")
+        : I18n.t("positions-remove-confirm-archive");
+    }
+  }
+
+  _handleConfirm() {
+    playClick();
+    this._resolve({ confirmed: true, mode: this.mode });
+    this.destroy();
+  }
+
+  _handleCancel() {
+    playClick();
+    this._resolve({ confirmed: false, mode: this.mode });
+    this.destroy();
+  }
+
+  _resolve(result) {
+    if (this.resolver) {
+      this.resolver(result);
+      this.resolver = null;
+    }
+  }
+
+  destroy() {
+    // Resolve as cancelled if still pending (closed without an explicit action).
+    this._resolve({ confirmed: false, mode: this.mode, cancelled: true });
+
+    this._releaseEscape?.();
+    this._releaseEscape = null;
+    if (this._clickHandler && this.element) {
+      this.element.removeEventListener("click", this._clickHandler);
+      this._clickHandler = null;
+    }
+    if (this._changeHandler && this.element) {
+      this.element.removeEventListener("change", this._changeHandler);
+      this._changeHandler = null;
+    }
+    if (this._backdropHandler && this.backdrop) {
+      this.backdrop.removeEventListener("click", this._backdropHandler);
+      this._backdropHandler = null;
+    }
+    if (this._trapFocusHandler && this.element) {
+      this.element.removeEventListener("keydown", this._trapFocusHandler);
+      this._trapFocusHandler = null;
+    }
+
+    this.backdrop?.classList.remove("position-remove-backdrop--visible");
+    this.element?.classList.remove("position-remove-dialog--visible");
+
+    const backdrop = this.backdrop;
+    const element = this.element;
+    setTimeout(() => {
+      backdrop?.parentNode && backdrop.remove();
+      element?.parentNode && element.remove();
+      if (PositionRemoveDialog.activeDialog === this) {
+        PositionRemoveDialog.activeDialog = null;
+      }
+    }, 250);
+  }
+
+  _trapFocus() {
+    const focusable = this.element.querySelectorAll(
+      'button, [href], input, [tabindex]:not([tabindex="-1"])'
+    );
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    this._trapFocusHandler = (e) => {
+      if (e.key !== "Tab") return;
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    this.element.addEventListener("keydown", this._trapFocusHandler);
+  }
+}
+
+export { PositionRemoveDialog };

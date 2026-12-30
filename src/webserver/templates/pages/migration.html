@@ -1,0 +1,140 @@
+<!-- Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+     SPDX-License-Identifier: BUSL-1.1
+
+     Migration Dashboard - focused Pump.fun graduation screener. The shell below is
+     intentionally static; migration.js renders the live feed, filter overview,
+     statistics and quick actions from /api/migration/dashboard. -->
+
+<div class="migration-page-wrapper" translate="no">
+  <div class="migration-page" id="migration-page">
+    <header class="mg-hero">
+      <div class="mg-hero-copy">
+        <div class="mg-eyebrow"><span class="mg-pulse" aria-hidden="true"></span> Pump.fun → PumpSwap Graduation-Screener</div>
+        <h1>Migrations-Dashboard</h1>
+        <p class="mg-subtitle">
+          Ein fokussierter Blick auf Token an der 85&nbsp;SOL-Schwelle der Bonding Curve oder frisch zu PumpSwap migriert.
+          Token, die alle Pflicht- und Qualitätsprüfungen bestehen, gelangen in den Live-Feed. Kandidaten mit offenen
+          Prüfungen werden separat als „Prüfung ausstehend“ geführt und nicht als bestanden gezählt.
+        </p>
+      </div>
+      <div class="mg-hero-right">
+        <span class="mg-updated" id="migration-updated" aria-live="polite">Verbinde…</span>
+        <button class="mg-btn mg-btn-ghost" id="migration-refresh" type="button">
+          <span aria-hidden="true">↻</span> Aktualisieren
+        </button>
+      </div>
+    </header>
+
+    <div class="mg-coverage" id="migration-coverage" role="status" hidden></div>
+    <div class="mg-error" id="migration-error" role="alert" hidden></div>
+
+    <section class="mg-kpis" id="migration-kpis" aria-label="Screener-Übersicht"></section>
+
+    <div class="mg-main-grid">
+      <section class="mg-panel mg-feed-panel" aria-labelledby="mg-feed-title">
+        <div class="mg-panel-head">
+          <div>
+            <div class="mg-overline">Live-Migrations-Feed</div>
+            <h2 id="mg-feed-title">Token-Feed</h2>
+            <p>Token kurz vor der Graduation, mitten in der Migration oder gerade migriert. Bestandene Token erfüllen alle Filter; offene Prüfungen stehen unter „Prüfung ausstehend“.</p>
+          </div>
+          <div class="mg-feed-tabs" id="migration-feed-tabs" role="tablist" aria-label="Feed nach Status filtern"></div>
+        </div>
+        <div id="migration-feed" class="mg-feed"></div>
+      </section>
+
+      <aside class="mg-side">
+        <section class="mg-panel" aria-labelledby="mg-quick-title">
+          <div class="mg-panel-head">
+            <div>
+              <div class="mg-overline">Schnellanpassung</div>
+              <h2 id="mg-quick-title">Wichtige Schwellenwerte</h2>
+              <p>Änderungen gelten global und werden in <code>migration.toml</code> gespeichert.</p>
+            </div>
+          </div>
+          <form id="migration-quick-form" class="mg-form mg-quick-form" autocomplete="off">
+            <label class="mg-field">
+              <span>Dev-Anteil max. (%)</span>
+              <input id="mg-qa-dev" type="number" inputmode="decimal" min="0" max="100" step="0.1">
+            </label>
+            <label class="mg-field">
+              <span>Top-10-Halter max. (%)</span>
+              <input id="mg-qa-top10" type="number" inputmode="decimal" min="0" max="100" step="0.1">
+            </label>
+            <label class="mg-field">
+              <span>Min. Liquidität nach Migration (SOL)</span>
+              <input id="mg-qa-liquidity" type="number" inputmode="decimal" min="0" step="1">
+            </label>
+            <button class="mg-btn mg-btn-primary mg-btn-wide" id="mg-quick-apply" type="submit">Schwellenwerte anwenden</button>
+          </form>
+        </section>
+
+        <section class="mg-panel" aria-labelledby="mg-filters-title">
+          <div class="mg-panel-head">
+            <div>
+              <div class="mg-overline">Filterübersicht</div>
+              <h2 id="mg-filters-title">Aktive Filter</h2>
+              <p><strong id="migration-pass-count">0</strong> Token bestehen derzeit alle Prüfungen. <strong id="migration-awaiting-count">0</strong> Token: Prüfung ausstehend.</p>
+            </div>
+          </div>
+          <div id="migration-filter-list" class="mg-filter-list"></div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="mg-panel" aria-labelledby="mg-stats-title">
+      <div class="mg-panel-head">
+        <div>
+          <div class="mg-overline">Entwicklung</div>
+          <h2 id="mg-stats-title">Migrationsaktivität</h2>
+          <p>Bestandene Migrationen erfüllten alle Filter; beobachtete Migrationen sind alle bestätigten Graduationen, die wir verfolgt haben. Die Performance wird nur für bestandene Migrationen als Median nach 1, 6 und 24 Stunden berechnet.</p>
+        </div>
+      </div>
+      <div id="migration-stats" class="mg-stats"></div>
+    </section>
+
+    <div class="mg-lower-grid">
+      <section class="mg-panel" aria-labelledby="mg-positions-title">
+        <div class="mg-panel-head">
+          <div>
+            <div class="mg-overline">Offene Positionen</div>
+            <h2 id="mg-positions-title">Migrations-Positionen</h2>
+            <p>Offene Positionen mit Bezug zu beobachteten Migrationen – inklusive Herkunft und Verwaltung.</p>
+          </div>
+        </div>
+        <div id="migration-positions"></div>
+      </section>
+
+      <section class="mg-panel" aria-labelledby="mg-sources-title">
+        <div class="mg-panel-head">
+          <div>
+            <div class="mg-overline">Daten &amp; Abdeckung</div>
+            <h2 id="mg-sources-title">Erkennungsquellen</h2>
+            <p>Live-Verbindungsstatus und bekannte Abdeckungsgrenzen.</p>
+          </div>
+        </div>
+        <div id="migration-sources" class="mg-sources"></div>
+      </section>
+    </div>
+
+    <section class="mg-panel" aria-labelledby="mg-history-title">
+      <div class="mg-panel-head">
+        <div>
+          <div class="mg-overline">Verlauf</div>
+          <h2 id="mg-history-title">Letzte Migrationen</h2>
+          <p>Bestätigte Graduationen, ihr Filterergebnis (bestanden, Prüfung ausstehend oder abgelehnt), die gespeicherten Filterprüfungen und die Preisentwicklung nach festen Horizonten.</p>
+        </div>
+      </div>
+      <div id="migration-history"></div>
+    </section>
+  </div>
+</div>
+
+<!-- Token detail / temporary override dialog. The modal lives outside the page body so
+     it can cover the whole application viewport. -->
+<div class="modal-overlay mg-overlay" id="migration-modal" hidden>
+  <div class="modal-dialog mg-dialog" role="dialog" aria-modal="true" aria-labelledby="mg-modal-title" translate="no">
+    <button class="modal-close mg-close" type="button" data-mg-close="1" aria-label="Token-Details schließen">×</button>
+    <div id="migration-modal-body" class="modal-body mg-body"></div>
+  </div>
+</div>

@@ -1,0 +1,199 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1
+ *
+ * Styles for the events dialog - overlay, message and field grid, payload code block, and the copy footer action. */
+
+.events-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  background: rgb(8, 12, 20, 0.65);
+  backdrop-filter: blur(6px);
+  z-index: var(--z-dialog); /* Same level as other main dialogs */
+}
+
+.events-dialog-overlay.is-visible {
+  display: flex;
+}
+
+body.events-dialog-open {
+  overflow: hidden;
+}
+
+.events-dialog {
+  width: min(760px, 100%);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface, #111827);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color, rgb(148, 163, 184, 0.25));
+  border-radius: var(--radius-2xl);
+  box-shadow: 0 20px 45px rgb(15, 23, 42, 0.45);
+  overflow: hidden;
+}
+
+.events-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  gap: 16px;
+  border-bottom: 1px solid var(--border-color);
+  min-height: 56px;
+}
+
+.events-dialog-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.events-dialog-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.events-dialog-subtitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.events-dialog-subtitle .badge {
+  font-size: 0.7rem;
+}
+
+.events-dialog-subtitle-meta {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.events-dialog-body {
+  padding: 12px 24px 24px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.events-dialog-message {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  line-height: 1.45;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.events-dialog-message[data-visible="false"] {
+  display: none;
+}
+
+/* Metadata is a key-value list: labels in one column, values in the other. */
+.events-dialog-fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 24px;
+  align-items: baseline;
+  margin: 0;
+}
+
+.events-dialog-field {
+  display: contents;
+}
+
+.events-dialog-field-label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.events-dialog-field-value {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.events-dialog-field-aside {
+  margin-inline-start: 8px;
+  color: var(--text-secondary);
+}
+
+.events-dialog-payload {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.events-dialog-payload[data-visible="false"] {
+  display: none;
+}
+
+.events-dialog-section-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.events-dialog-payload-code {
+  margin: 0;
+  max-height: 280px;
+  overflow: auto;
+  padding: 16px;
+  background: rgb(15, 23, 42, 0.65);
+  border-radius: var(--radius-xl);
+  border: 1px solid rgb(148, 163, 184, 0.25);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.events-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border-color, rgb(148, 163, 184, 0.25));
+}
+
+/* Copy feedback is carried by the label, its glyph and the text colour; the
+   button keeps the shared secondary frame. */
+.events-dialog-copy.success {
+  color: var(--success-color);
+}
+
+.events-dialog-copy.error {
+  color: var(--error-color);
+}
+
+@media (width <= 600px) {
+  .events-dialog {
+    border-radius: var(--radius-xl);
+  }
+
+  .events-dialog-body {
+    padding: 12px 18px 20px;
+  }
+
+  .events-dialog-fields {
+    grid-template-columns: 1fr;
+    row-gap: 4px;
+  }
+}

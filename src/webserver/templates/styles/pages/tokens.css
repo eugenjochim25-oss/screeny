@@ -1,0 +1,300 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* Tokens page-specific styles */
+
+/* Page container - ensure proper height for scrolling */
+.tokens-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* DataTable container */
+#tokens-root {
+  flex: 1;
+  min-height: 0; /* Critical for flex scrolling */
+  overflow: hidden;
+}
+
+.hint-muted {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.price-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-change--up {
+  color: var(--badge-online);
+}
+
+.price-change--down {
+  color: var(--badge-error);
+}
+
+.price-change--neutral {
+  color: inherit;
+}
+
+.price-change-arrow {
+  font-size: 0.75rem;
+  line-height: 1;
+  width: 1.1em;
+  display: inline-flex;
+  justify-content: center;
+}
+
+.price-change-arrow--placeholder {
+  visibility: hidden;
+}
+
+.price-change-value {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-data);
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+}
+
+.price-change-diff {
+  font-weight: 700;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   OHLCV TAB STYLES
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* OHLCV table container */
+#ohlcv-table-container {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The delete action's space is reserved at all times: the mint fits its line to
+   the cell width, so growing the padding on hover would resize the address. */
+.ohlcv-token-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding-inline-end: 34px;
+}
+
+.ohlcv-token-actions {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(calc(var(--dir-sign) * 3px), -50%);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+
+.data-table tbody tr:hover .ohlcv-token-actions,
+.data-table tbody tr:focus-within .ohlcv-token-actions,
+.ohlcv-token-actions:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(0, -50%);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .ohlcv-token-actions {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(0, -50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ohlcv-token-actions {
+    transition: none;
+  }
+}
+
+/* Status badge */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.status-badge i {
+  font-size: 0.9em;
+}
+
+.status-active {
+  background: rgb(16, 185, 129, 0.15);
+  color: var(--badge-online);
+  border: 1px solid rgb(16, 185, 129, 0.3);
+}
+
+.status-inactive {
+  background: rgb(156, 163, 175, 0.15);
+  color: var(--text-muted);
+  border: 1px solid rgb(156, 163, 175, 0.3);
+}
+
+/* Priority badge */
+.priority-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.priority-critical {
+  background: rgb(239, 68, 68, 0.2);
+  color: #f87171;
+}
+
+.priority-high {
+  background: rgb(245, 158, 11, 0.2);
+  color: #fbbf24;
+}
+
+.priority-medium {
+  background: rgb(59, 130, 246, 0.2);
+  color: #60a5fa;
+}
+
+.priority-low {
+  background: rgb(156, 163, 175, 0.15);
+  color: var(--text-muted);
+}
+
+/* Backfill progress cell */
+.backfill-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 100px;
+}
+
+.backfill-head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.backfill-bar {
+  flex: 1;
+  min-width: 40px;
+  height: 4px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-xs);
+  position: relative;
+  overflow: hidden;
+}
+
+.backfill-bar::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  height: 100%;
+  width: var(--progress, 0%);
+  border-radius: var(--radius-xs);
+  transition: width var(--transition-normal);
+}
+
+.backfill-bar.progress-complete::after {
+  background: var(--badge-online);
+}
+
+.backfill-bar.progress-partial::after {
+  background: var(--warning-color);
+}
+
+.backfill-bar.progress-low::after {
+  background: var(--badge-error);
+}
+
+.backfill-text {
+  font-size: 0.7rem;
+  font-family: var(--font-data);
+  color: var(--text-secondary);
+}
+
+/* Timeframe indicators */
+.tf-indicators {
+  display: flex;
+  gap: 6px;
+}
+
+.tf-indicator {
+  font-family: var(--font-data);
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+
+.tf-done {
+  color: var(--badge-online);
+}
+
+.tf-pending {
+  color: var(--text-muted);
+}
+
+/* Delete button in OHLCV table */
+.ohlcv-delete-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--badge-error);
+  font-size: 0.75rem;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.ohlcv-delete-btn:hover {
+  color: var(--text-primary);
+  background: transparent;
+  border-color: transparent;
+}
+
+/* =============================================================================
+   Favorites Table Styles
+   ============================================================================= */
+
+.favorites-table-container {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Mint code styling */
+.mint-code {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  padding: 2px 6px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+}
+
+/* Text muted helper */
+.text-muted {
+  color: var(--text-muted);
+}

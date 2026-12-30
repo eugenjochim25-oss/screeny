@@ -1,0 +1,999 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* Foundations -------------------------------------------------- */
+
+/* =============================================================================
+   @font-face - Trading Terminal Fonts (embedded at compile time)
+   ============================================================================= */
+
+/* Inter - Human-readable interface text. Both faces are compiled into the
+   binary, so typography never depends on an installed font or the network. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/Inter-Variable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/Inter-VariableItalic.woff2") format("woff2");
+}
+
+/* JetBrains Mono - Monospace font with tabular figures for trading data */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/JetBrainsMono-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/assets/fonts/JetBrainsMono-Medium.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/assets/fonts/JetBrainsMono-Bold.woff2") format("woff2");
+}
+
+/* Inter's word space alone. A script locale's mono stacks start with it, so prose
+   set in a data font keeps the UI font's word spacing instead of a full-cell
+   monospace gap between words; digits and Latin still come from JetBrains Mono. */
+@font-face {
+  font-family: "ScreenerBot Word Space";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/Inter-Variable.woff2") format("woff2");
+  unicode-range: U+0020;
+}
+
+/* Orbitron - Futuristic display font for branding */
+@font-face {
+  font-family: Orbitron;
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/assets/fonts/Orbitron-Variable.woff2") format("woff2");
+}
+
+/* =============================================================================
+   CSS Custom Properties
+   ============================================================================= */
+
+:root {
+  /* Light mode (default) - Professional Navy/Steel Blue */
+  --bg-primary: #f8f9fb;
+  --bg-secondary: #fff;
+  --bg-card: #fff;
+  --bg-card-hover: #f0f2f6;
+
+  /* Generic hover surface. Defined as an alias so the ~18 `var(--bg-hover)`
+     usages (row hover, action buttons, dropdowns, sticky pinned cells) resolve
+     to a real OPAQUE color. Without this the variable was undefined and every
+     `background: var(--bg-hover)` (no fallback) collapsed to `transparent`,
+     which made hovered pinned/floating cells see-through during scroll. */
+  --bg-hover: var(--bg-card-hover);
+
+  /* Recessed surface for chips, tags and tracks sitting ON a card. Same story
+     as --bg-hover above: ~20 `var(--bg-tertiary)` usages had no definition at
+     all, so every one of them was invalid at computed-value time and painted
+     nothing. In light mode it is the card-hover grey; the dark value is the one
+     the few fallback-carrying usages already hardcoded. */
+  --bg-tertiary: var(--bg-card-hover);
+  --text-primary: #1f2937;
+  --text-secondary: #6b7280;
+  --text-muted: #9ca3af;
+  /* Text and marks drawn on a solid accent, success, warning, danger or info fill. */
+  --text-on-fill: #fff;
+  --border-color: #d1d5db;
+
+  /* Hover tooltip surface — inverted (dark) in light mode so clamped values
+     read clearly; light mode --text-primary is dark and would vanish on it. */
+  --bg-tooltip: #1f2937;
+  --text-tooltip: #f9fafb;
+  --border-tooltip: #374151;
+  --header-bg: linear-gradient(135deg, #0f4c81 0%, #1565c0 100%);
+  --header-text: #fff;
+  --link-color: #7ba8d1;
+  --link-hover: #0f4c81;
+  /* Filled primary action: white text needs a fill of at least 4.5:1 contrast. */
+  --button-primary-bg: #1565c0;
+  --button-primary-hover: #0f4c81;
+  --badge-online: #10b981;
+  --badge-error: #d32f2f;
+  --badge-loading: #f59e0b;
+  --shadow-sm: rgb(0, 0, 0, 0.05);
+  --shadow-md: rgb(0, 0, 0, 0.1);
+  --shadow-lg: rgb(0, 0, 0, 0.2);
+  --table-header-bg: #f0f2f6;
+  --table-header-text: #374151;
+  --service-item-bg: #f0f2f6;
+
+  /* Primary Color System */
+  --primary-color: #1565c0;
+  --primary-color-light: #e3f2fd;
+  --primary-color-dark: #0d47a1;
+  --primary-hover: #1e88e5;
+
+  /* Brand Identity Colors */
+  --brand-navy: #0d3b66;
+  --brand-cyan: #06b6d4;
+  --brand-blue: #3b82f6;
+  --brand-cyan-light: #e0f7ff;
+
+  /* The logo mark's own colour: navy on the light surfaces, light cyan on dark. */
+  --brand-mark: var(--brand-navy);
+
+  /* Success Color System */
+  --success-color: #10b981;
+  --success-color-light: #d1fae5;
+  --success-color-dark: #059669;
+
+  /* Warning Color System */
+  --warning-color: #f59e0b;
+  --warning-color-light: #fef3c7;
+  --warning-color-dark: #d97706;
+
+  /* Error Color System */
+  --error-color: #ef4444;
+  --error-color-light: #fee2e2;
+  --error-color-dark: #dc2626;
+
+  /* High-contrast semantic foregrounds for small status text on light surfaces. */
+  --semantic-success-text: #047857;
+  --semantic-warning-text: #92400e;
+  --semantic-error-text: #b91c1c;
+  --semantic-info-text: #1d4ed8;
+
+  /* Semantic Aliases */
+  --surface-color: var(--bg-card);
+  --background-color: var(--bg-primary);
+  --background-secondary: var(--bg-secondary);
+  --background-tertiary: var(--bg-card-hover);
+  --hover-color: var(--bg-card-hover);
+  --text-color: var(--text-primary);
+  --text-tertiary: var(--text-muted);
+  --input-bg: var(--bg-card);
+  --active-bg: #e0e7ff;
+  --hover-bg: var(--bg-card-hover);
+  --card-bg: var(--bg-card);
+
+  /* Short aliases for trader compatibility */
+  --primary: var(--primary-color);
+  --success: var(--success-color);
+  --warning: var(--warning-color);
+  --danger: var(--error-color);
+  --success-hover: #059669;
+  --danger-hover: #dc2626;
+
+  /* Alpha color variants for layering */
+  --primary-alpha-5: rgb(21, 101, 192, 0.05);
+  --primary-alpha-10: rgb(21, 101, 192, 0.1);
+  --primary-alpha-20: rgb(21, 101, 192, 0.2);
+  --primary-alpha-30: rgb(21, 101, 192, 0.3);
+  --success-alpha-10: rgb(16, 185, 129, 0.1);
+  --success-alpha-20: rgb(16, 185, 129, 0.2);
+  --success-alpha-30: rgb(16, 185, 129, 0.3);
+  --warning-alpha-10: rgb(245, 158, 11, 0.1);
+  --warning-alpha-20: rgb(245, 158, 11, 0.2);
+  --warning-alpha-30: rgb(245, 158, 11, 0.3);
+  --danger-alpha-10: rgb(239, 68, 68, 0.1);
+  --danger-alpha-20: rgb(239, 68, 68, 0.2);
+  --danger-alpha-30: rgb(239, 68, 68, 0.3);
+  --primary-alpha-15: rgb(21, 101, 192, 0.15);
+  --primary-alpha-40: rgb(21, 101, 192, 0.4);
+  --success-alpha-15: rgb(16, 185, 129, 0.15);
+  --success-alpha-40: rgb(16, 185, 129, 0.4);
+  --warning-alpha-15: rgb(245, 158, 11, 0.15);
+  --danger-alpha-15: rgb(239, 68, 68, 0.15);
+  --danger-alpha-40: rgb(239, 68, 68, 0.4);
+  --info-color: #3b82f6;
+  --info-alpha-10: rgb(59, 130, 246, 0.1);
+  --info-alpha-15: rgb(59, 130, 246, 0.15);
+
+  /* Solana Brand Colors */
+  --solana-purple: #9945ff;
+  --solana-green: #14f195;
+  --solana-alpha-20: rgb(153, 69, 255, 0.2);
+  --solana-green-alpha-20: rgb(20, 241, 149, 0.2);
+
+  /* Spacing Scale (8px base) */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+
+  /* Control height: every text button and toolbar control of a page or table row
+     stands at this height, so actions of one role line up across pages. */
+  --control-height: 32px;
+
+  /* Status bar height: the fixed bar at the window's bottom edge, the space the
+     page reserves for it, and the bottom edge of every full-screen view. */
+  --status-bar-height: 26px;
+
+  /* Border Radius Scale */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-full: 9999px;
+  --token-logo-radius: var(--radius-full);
+  --token-logo-fit: cover;
+  --token-table-logo-size: 30.8px;
+
+  /* Transition Timing */
+  --transition-fast: 150ms ease;
+  --transition-base: 200ms ease;
+  --transition-normal: 300ms ease;
+  --transition-slow: 500ms ease;
+
+  /* The z-index scale lives in base/floating.css, its one owner. */
+
+  /* Typography System. --font-sans/--font-mono/--font-data are composed in the
+     `:root, [lang]` rule below so each element with a language resolves its own script order.
+     Script faces come from base/script_fonts.css, each limited by unicode-range. */
+  --font-script:
+    "Noto Sans SC", "ScreenerBot Sans JP", "ScreenerBot Sans KR", "Vazirmatn",
+    "Noto Sans Devanagari";
+  --line-height-dense: 1.4;
+
+  /* Font Families */
+  --font-brand: "Orbitron", -apple-system, sans-serif;
+  --font-size-xs: 0.75rem; /* 12px */
+  --font-size-sm: 0.875rem; /* 14px */
+  --font-size-base: 1rem; /* 16px */
+  --font-size-lg: 1.125rem; /* 18px */
+  --font-size-xl: 1.25rem; /* 20px */
+  --font-size-2xl: 1.5rem; /* 24px */
+
+  /* Sign of the inline direction: scales horizontal offsets that must mirror in RTL. */
+  --dir-sign: 1;
+
+  /* Gradient directions along the inline axis; swapped under RTL. */
+  --to-inline-end: to right;
+  --to-inline-start: to left;
+
+  /* The keyboard focus ring, drawn by the focus rules further down. */
+  --focus-ring-width: 2px;
+  --focus-ring-color: var(--primary-color);
+}
+
+[dir="rtl"] {
+  --dir-sign: -1;
+  --to-inline-end: to left;
+  --to-inline-start: to right;
+}
+
+/* Composed on every element that declares a language, so its own --font-script order applies.
+   Latin, Cyrillic, Vietnamese and digits always resolve to Inter or JetBrains Mono; a bundled
+   script face precedes every OS or generic monospace family. A script locale sets
+   --font-word-space, so the mono stacks take their word space from the UI font. */
+:root,
+[lang] {
+  --font-word-space: "JetBrains Mono";
+  --font-sans:
+    "Inter", var(--font-script), -apple-system, blinkmacsystemfont, "Segoe UI", roboto, sans-serif;
+  --font-mono:
+    var(--font-word-space), "JetBrains Mono", var(--font-script), "SF Mono", monaco,
+    "Cascadia Code", "Roboto Mono", monospace;
+  --font-data:
+    var(--font-word-space), "JetBrains Mono", var(--font-script), "SF Mono", monaco, monospace;
+}
+
+[lang]:lang(ar),
+[lang]:lang(fa) {
+  --font-script:
+    "Vazirmatn", "SF Arabic", "Geeza Pro", "Noto Sans SC", "ScreenerBot Sans JP",
+    "ScreenerBot Sans KR", "Noto Sans Devanagari";
+  --line-height-dense: 1.5;
+}
+
+[lang]:lang(hi) {
+  --font-script:
+    "Noto Sans Devanagari", "Kohinoor Devanagari", "Nirmala UI", "Noto Sans SC",
+    "ScreenerBot Sans JP", "ScreenerBot Sans KR", "Vazirmatn";
+  --line-height-dense: 1.5;
+}
+
+[lang]:lang(zh) {
+  --font-script:
+    "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "ScreenerBot Sans JP", "ScreenerBot Sans KR",
+    "Vazirmatn", "Noto Sans Devanagari";
+}
+
+[lang]:lang(ja) {
+  --font-script:
+    "ScreenerBot Sans JP", "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans SC",
+    "ScreenerBot Sans KR", "Vazirmatn", "Noto Sans Devanagari";
+}
+
+[lang]:lang(ko) {
+  --font-script:
+    "ScreenerBot Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans SC",
+    "ScreenerBot Sans JP", "Vazirmatn", "Noto Sans Devanagari";
+  /* Korean separates words with spaces; breaking between syllables splits a word
+     across lines. A long token without spaces still wraps. */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* An element with its own language (a native name in the language picker) re-resolves its family. */
+:where([lang]:not(html)) {
+  font-family: var(--font-sans);
+}
+
+/* Tracking splits Arabic joins and the Devanagari headline; CJK tracking was tuned for Latin
+   capitals. Synthesized bold/italic is wrong for all six scripts. `!important` is required because
+   component selectors outrank the reset; the wordmark classes keep their Latin tracking. The mono
+   stacks take the UI font's word space, so script prose in a data font has no monospace gaps. */
+[lang]:lang(ar),
+[lang]:lang(fa),
+[lang]:lang(hi),
+[lang]:lang(zh),
+[lang]:lang(ja),
+[lang]:lang(ko) {
+  --font-word-space: "ScreenerBot Word Space";
+
+  font-synthesis: none;
+  letter-spacing: 0 !important;
+}
+
+html:is(:lang(ar), :lang(fa), :lang(hi), :lang(zh), :lang(ja), :lang(ko))
+  *:not(
+    .brand-text,
+    .splash-brand,
+    .lockscreen-brand,
+    .onboarding-brand,
+    .login-brand
+  ) {
+  letter-spacing: 0 !important;
+}
+
+[data-theme="dark"] {
+  /* Dark mode - Modern Graphite with Cyan accents.
+     Theme blocks are palette-only. Typography, spacing, sizing, radii and
+     motion live in :root so switching theme cannot change layout metrics. */
+  --bg-primary: #0d1117;
+  --brand-mark: var(--brand-cyan-light);
+  --bg-secondary: #161b22;
+  --bg-card: #161b22;
+  --bg-card-hover: #1c2128;
+  --bg-hover: var(--bg-card-hover);
+  --bg-tertiary: #21262d;
+  --text-primary: #e6edf3;
+  --text-secondary: #8b949e;
+  --text-muted: #6e7681;
+  --text-on-fill: #fff;
+  --border-color: #30363d;
+
+  /* Hover tooltip surface — slightly elevated above the dark page so it reads
+     as a distinct floating layer. */
+  --bg-tooltip: #2d333b;
+  --text-tooltip: #e6edf3;
+  --border-tooltip: #444c56;
+  --header-bg: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #1c2128 100%);
+  --header-border: #30363d;
+  --header-text: #e6edf3;
+  --link-color: #58a6ff;
+  --link-hover: #79c0ff;
+  --button-primary-bg: #1f6feb;
+  --button-primary-hover: #388bfd;
+  --badge-online: #3fb950;
+  --badge-error: #f85149;
+  --badge-loading: #d29922;
+  --shadow-sm: rgb(0, 0, 0, 0.3);
+  --shadow-md: rgb(0, 0, 0, 0.4);
+  --shadow-lg: rgb(0, 0, 0, 0.6);
+  --table-header-bg: #1c2128;
+  --table-header-text: #c9d1d9;
+  --service-item-bg: #1c2128;
+
+  /* Primary Color System - Cyan accent */
+  --primary-color: #58a6ff;
+  --primary-color-light: #388bfd15;
+  --primary-color-dark: #1f6feb;
+  --primary-hover: #79c0ff;
+
+  /* Success Color System - Vibrant green */
+  --success-color: #3fb950;
+  --success-color-light: #23863515;
+  --success-color-dark: #238636;
+
+  /* Warning Color System - Golden amber */
+  --warning-color: #d29922;
+  --warning-color-light: #9e6a0315;
+  --warning-color-dark: #9e6a03;
+
+  /* Error Color System - Clear red */
+  --error-color: #f85149;
+  --error-color-light: #da363315;
+  --error-color-dark: #da3633;
+
+  /* Bright status foregrounds remain readable on dark surfaces. */
+  --semantic-success-text: #3fb950;
+  --semantic-warning-text: #e3b341;
+  --semantic-error-text: #f85149;
+  --semantic-info-text: #58a6ff;
+
+  /* Semantic Aliases */
+  --surface-color: var(--bg-card);
+  --background-color: var(--bg-primary);
+  --background-secondary: var(--bg-secondary);
+  --background-tertiary: var(--bg-card-hover);
+  --hover-color: var(--bg-card-hover);
+  --text-color: var(--text-primary);
+  --text-tertiary: var(--text-muted);
+  --input-bg: var(--bg-secondary);
+  --active-bg: #388bfd30;
+  --hover-bg: var(--bg-card-hover);
+  --card-bg: var(--bg-card);
+
+  /* Short aliases for trader compatibility */
+  --primary: var(--primary-color);
+  --success: var(--success-color);
+  --warning: var(--warning-color);
+  --danger: var(--error-color);
+  --success-hover: #2ea043;
+  --danger-hover: #da3633;
+
+  /* Alpha color variants for layering */
+  --primary-alpha-5: rgb(88, 166, 255, 0.05);
+  --primary-alpha-10: rgb(88, 166, 255, 0.1);
+  --primary-alpha-20: rgb(88, 166, 255, 0.2);
+  --primary-alpha-30: rgb(88, 166, 255, 0.3);
+  --success-alpha-10: rgb(63, 185, 80, 0.1);
+  --success-alpha-15: rgb(63, 185, 80, 0.15);
+  --success-alpha-20: rgb(63, 185, 80, 0.2);
+  --success-alpha-30: rgb(63, 185, 80, 0.3);
+  --success-alpha-40: rgb(63, 185, 80, 0.4);
+  --warning-alpha-10: rgb(210, 153, 34, 0.1);
+  --warning-alpha-20: rgb(210, 153, 34, 0.2);
+  --warning-alpha-30: rgb(210, 153, 34, 0.3);
+  --danger-alpha-10: rgb(248, 81, 73, 0.1);
+  --danger-alpha-15: rgb(248, 81, 73, 0.15);
+  --danger-alpha-20: rgb(248, 81, 73, 0.2);
+  --danger-alpha-30: rgb(248, 81, 73, 0.3);
+  --danger-alpha-40: rgb(248, 81, 73, 0.4);
+
+  /* Custom selection (text highlight) - fully owned by us */
+  --selection-bg: rgba(6, 182, 212, 0.35);
+  --selection-text: #e6edf3;
+
+  /* Default custom input focus ring (soft glow) */
+  --input-focus-ring-color: var(--primary-alpha-10);
+
+  /* Form Control Overrides */
+  --select-arrow: var(--select-arrow-dark);
+}
+
+:root[data-token-logo-shape="rounded-square"] {
+  --token-logo-radius: 3px;
+  --token-logo-fit: contain;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+/* Form controls do not inherit type. The UA gives every button, input, select
+   and textarea its own `-webkit-small-control` font, so a control that never
+   names a family renders in the OS font next to our Inter copy - which is why
+   two dozen components had each written `font-family: inherit` for themselves.
+   Only the family is inherited: size and line-height stay with the component,
+   so restoring the family cannot change a single control's height. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* The ScreenerBot logo mark. The SVG is a single-colour shape used as a mask, so
+   the mark takes `--brand-mark` from the active theme on every surface (shell,
+   splash, login, lock screen, setup, About). The consumer sets only its size. */
+.brand-mark {
+  display: block;
+  flex-shrink: 0;
+  background-color: var(--brand-mark);
+  mask: url("/assets/logo.svg") no-repeat center / contain;
+}
+
+/* =============================================================================
+   Focus ring - the one owner of the keyboard focus indicator
+   ============================================================================= */
+
+/* Every focusable control shows the same thin ring, and only in the keyboard modality
+   (`theme.js` sets `html[data-input]`). Pointer and touch input never paints one: a
+   clicked control keeps no lingering highlight, as in a native desktop app. No component
+   stylesheet draws its own ring; the guard `tools/tests/focus_modality.test.mjs` fails
+   on one. The ring's width and colour are tokens of the first `:root` block. */
+
+/* Native outlines never show; the keyboard rule below is the only ring. */
+*:focus,
+*:focus-visible {
+  outline: none !important;
+}
+
+/* Pointer input: no focus effect lingers on a clicked control. Text-entry fields keep
+   their editing state (`components/form_controls.css`) in every modality. */
+html[data-input="mouse"]
+  :focus-visible:not(input, textarea, select, [contenteditable="true"]) {
+  box-shadow: none;
+}
+
+/* Outset by default: the ring sits just outside the control. */
+html[data-input="keyboard"] :focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color) !important;
+  outline-offset: var(--focus-ring-width);
+}
+
+/* Inset where an outset ring would be clipped or overlap a neighbour: inside the tab
+   strips (which clip vertically), menu and list items, table rows and cells, and
+   full-width toggles inside cards. */
+html[data-input="keyboard"]
+  :is(
+    .tab-scroll-area :is(a, button),
+    .tab-scroll-btn,
+    [role="menuitem"],
+    [role="option"],
+    [role="row"],
+    [role="gridcell"],
+    tr,
+    td,
+    th,
+    .rule-head-toggle
+  ):focus-visible {
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
+/* Text-entry fields draw their editing state themselves, and a dialog or menu that
+   takes focus only to hold the keyboard inside it is a container, not a control. */
+html[data-input="keyboard"]
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"]),
+    textarea,
+    [contenteditable="true"]
+  ):focus-visible,
+html[data-input="keyboard"]
+  :is([role="dialog"], [role="menu"], [role="listbox"])[tabindex="-1"]:focus-visible {
+  outline: none !important;
+}
+
+/* A control whose focusable input is invisible (zero-size or transparent) paints the
+   ring on the element that shows it. */
+html[data-input="keyboard"] .toggle > input:focus-visible + .toggle-track {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-width);
+}
+
+html[data-input="keyboard"] .segmented-option > input:focus-visible + .segmented-label {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
+html {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* CLEAN FOUNDATION - Single viewport scroll model */
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* =============================================================================
+   Text Selection Control - App-like behavior
+   ============================================================================= */
+
+/* Disable text selection globally - dashboard is an app, not a document */
+*,
+*::before,
+*::after {
+  user-select: none;
+}
+
+/* Re-enable selection ONLY for specific value elements */
+
+/* Generic selectable class - use for any copyable content */
+.selectable,
+[data-selectable="true"] {
+  user-select: text;
+  cursor: text;
+}
+
+/* Numeric values that users may want to copy */
+.data-numeric,
+.data-price,
+.data-percent,
+.font-data,
+.pnl-positive,
+.pnl-negative,
+.pnl-neutral,
+.value-positive,
+.value-negative,
+.value-warning {
+  user-select: text;
+  cursor: text;
+}
+
+/* Addresses, signatures, hashes - always copyable */
+.font-mono,
+.mint-code,
+.pool-address,
+.address-value,
+.holder-address,
+.tx-pair-signature,
+.link-signature,
+.ta-authority-address,
+.wallet-address,
+.token-address,
+.signature,
+[class*="-mint"],
+[class*="-address"]:not(button),
+[class*="-signature"] {
+  user-select: text;
+  cursor: text;
+}
+
+/* Log and error content - users need to copy for debugging */
+.log-message,
+.log-content,
+.error-message,
+.error-content,
+.events-dialog-message,
+.setup-error-messages,
+pre,
+code {
+  user-select: text;
+  cursor: text;
+}
+
+/* Form inputs must always be selectable */
+input,
+textarea,
+select,
+[contenteditable="true"] {
+  user-select: text;
+}
+
+/* =============================================================================
+   Custom Text Selection (fully controlled by us)
+   =============================================================================
+   No browser defaults. We own the selection appearance in inputs and selectable areas.
+*/
+
+::selection {
+  background: var(--selection-bg, rgba(6, 182, 212, 0.35));
+  color: var(--selection-text, #e6edf3);
+}
+
+::-moz-selection {
+  background: var(--selection-bg, rgba(6, 182, 212, 0.35));
+  color: var(--selection-text, #e6edf3);
+}
+
+[data-theme="light"] {
+  --selection-bg: rgba(59, 130, 246, 0.25);
+  --selection-text: #1f2937;
+
+  /* Use a more visible but still custom focus ring color in light mode */
+  --input-focus-ring-color: rgba(59, 130, 246, 0.15);
+}
+
+/* =============================================================================
+   Trading Terminal Typography Utilities
+   ============================================================================= */
+
+/* Numeric data display - tabular figures for perfect column alignment */
+.data-numeric,
+.font-data {
+  font-family: var(--font-data);
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  letter-spacing: -0.01em;
+}
+
+/* Price display - slightly larger, emphasized */
+.data-price {
+  font-family: var(--font-data);
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  font-weight: 500;
+}
+
+/* Percentage display with proper alignment */
+.data-percent {
+  font-family: var(--font-data);
+  font-feature-settings: "tnum" 1;
+  font-weight: 500;
+}
+
+/* Positive/negative value styling */
+.data-positive {
+  color: var(--success-color);
+}
+
+.data-negative {
+  color: var(--error-color);
+}
+
+/* PnL (Profit & Loss) classes - used by formatPnL() and formatPercent() in utils.js */
+.pnl-positive {
+  font-family: var(--font-data);
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  color: var(--success-color);
+  font-weight: 600;
+}
+
+.pnl-negative {
+  font-family: var(--font-data);
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  color: var(--error-color);
+  font-weight: 600;
+}
+
+.pnl-neutral {
+  font-family: var(--font-data);
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* Value classes for positive, negative and warning tones in tables */
+.value-positive {
+  font-family: var(--font-data);
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  color: var(--success-color);
+}
+
+.value-negative {
+  font-family: var(--font-data);
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  color: var(--error-color);
+}
+
+.value-warning {
+  font-family: var(--font-data);
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  color: var(--warning-color);
+}
+
+/* Monospace for addresses, hashes, signatures */
+.font-mono {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+/* =============================================================================
+   Animation Utilities
+   ============================================================================= */
+
+/* Spin animation for loaders */
+.spin,
+.icon-loader.spin,
+[class*="icon-"].spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The motion parameters below are registered as non-inherited, so a surface that sets
+   one for its own animation never changes the motion of an animated descendant. */
+@property --pulse-from {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --pulse-to {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.6;
+}
+
+@property --fade-from {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --fade-rise {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 4px;
+}
+
+@property --scale-from {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.95;
+}
+
+@property --scale-rise {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* Pulse animation for attention. A surface sets its own range with --pulse-from
+   (rest opacity) and --pulse-to (mid-cycle opacity), and its own duration. */
+.pulse {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: var(--pulse-from);
+  }
+
+  50% {
+    opacity: var(--pulse-to);
+  }
+}
+
+/* Shimmer animation for loading states */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    var(--to-inline-end),
+    transparent,
+    rgb(255, 255, 255, 0.08),
+    transparent
+  );
+  animation: shimmer 2s infinite;
+}
+
+/* A sweep across its box along the inline axis, mirrored under RTL. */
+@keyframes shimmer {
+  0% {
+    transform: translateX(calc(var(--dir-sign) * -100%));
+  }
+
+  100% {
+    transform: translateX(calc(var(--dir-sign) * 100%));
+  }
+}
+
+/* Fade in animation. A surface sets its own start opacity with --fade-from and its
+   rise with --fade-rise (0 for a plain fade), and its own duration. The rise uses the
+   translate property, so it composes with the element's own transform and leaves
+   nothing behind once the animation ends. */
+.fade-in {
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: var(--fade-from);
+    translate: 0 var(--fade-rise);
+  }
+
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+/* Scale in animation for modals/dialogs. A surface sets its own start scale with
+   --scale-from and its rise with --scale-rise (0 for no rise), and its own duration.
+   The scale and translate properties compose with the element's own transform. */
+.scale-in {
+  animation: scaleIn 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    scale: var(--scale-from);
+    translate: 0 var(--scale-rise);
+  }
+
+  to {
+    opacity: 1;
+    scale: none;
+    translate: none;
+  }
+}
+
+/* ==========================================
+   Layout Utility Classes
+   ========================================== */
+
+.flex-center {
+  display: flex;
+  align-items: center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.truncate {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

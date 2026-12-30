@@ -1,0 +1,39 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* Perps copy trading: the three stacked tables under the shared page toolbar, their
+   side markers and the wallet address. The frame, tables and dialogs reuse the Copy
+   Trading bundles, which page_styles("perps") loads ahead of this file. */
+
+.perps-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+
+.perps-section-title {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.perps-address {
+  font-family: var(--font-data);
+}
+
+.perps-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.perps-side[data-side="long"] {
+  color: var(--semantic-success-text);
+}
+
+.perps-side[data-side="short"] {
+  color: var(--semantic-error-text);
+}

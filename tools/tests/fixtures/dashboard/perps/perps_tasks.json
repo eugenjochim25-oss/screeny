@@ -1,0 +1,52 @@
+{
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Breakout desk",
+      "address": "0x1111111111111111111111111111111111111111",
+      "coins": ["BTC", "ETH", "SOL"],
+      "enabled": true,
+      "mode": "paper",
+      "margin_per_trade_usdc": 50,
+      "max_leverage": 5,
+      "min_source_notional_usdc": 100,
+      "slippage_pct": 0.003,
+      "close_slippage_pct": 0.01,
+      "created_at_ms": 1796947200000,
+      "updated_at_ms": 1796947200000,
+      "open_positions": 2
+    },
+    {
+      "id": 2,
+      "name": "SOL scalper",
+      "address": "0x2222222222222222222222222222222222222222",
+      "coins": ["SOL"],
+      "enabled": false,
+      "mode": "paper",
+      "margin_per_trade_usdc": 25,
+      "max_leverage": 10,
+      "min_source_notional_usdc": 250,
+      "slippage_pct": 0.005,
+      "close_slippage_pct": 0.02,
+      "created_at_ms": 1796948100000,
+      "updated_at_ms": 1796949000000,
+      "open_positions": 0
+    },
+    {
+      "id": 3,
+      "name": "ETH swing",
+      "address": "0x3333333333333333333333333333333333333333",
+      "coins": ["ETH"],
+      "enabled": true,
+      "mode": "paper",
+      "margin_per_trade_usdc": 100,
+      "max_leverage": 2,
+      "min_source_notional_usdc": 500,
+      "slippage_pct": 0.002,
+      "close_slippage_pct": 0.015,
+      "created_at_ms": 1796949000000,
+      "updated_at_ms": 1796949000000,
+      "open_positions": 0
+    }
+  ]
+}

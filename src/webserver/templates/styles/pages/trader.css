@@ -1,0 +1,262 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* Trader Page Styles */
+
+.trader-page {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+
+  --trader-horizontal-padding: clamp(0.85rem, 1.8vw, 1.5rem);
+  --trader-vertical-gap: clamp(0.75rem, 1.2vw, 1.3rem);
+  --trader-card-radius: 8px;
+  --trader-card-padding: 1rem;
+  --trader-card-border: var(--border-color);
+  --trader-card-shadow: 0 2px 8px var(--shadow-md);
+}
+
+/* Trader content container - single scrolling layer */
+#trader-content {
+  padding: 0 var(--trader-horizontal-padding) calc(var(--trader-vertical-gap) * 2);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+#trader-content::-webkit-scrollbar {
+  display: none;
+}
+
+.trader-tab-content {
+  display: none;
+  padding-top: 1.5rem; /* Space below subtabs row */
+}
+
+/* Embedded Strategies editor subtab: fill the content area edge-to-edge. The
+   strategies-page layout is height:100% based and manages its own internal
+   scrolling, so when this subtab is the visible one, drop #trader-content's
+   horizontal + bottom padding entirely (negative margins can't stretch the
+   height, leaving an empty strip at the bottom).
+
+   This is driven by an explicit class toggled in switchTab(), NOT a
+   :has([style*="display: block"]) selector. The old :has form keyed off an
+   inline-style substring and failed to re-invalidate after the router detached
+   (display:none) and re-attached the cached trader subtree on tab switch —
+   leaving #trader-content stuck at padding:0 (all content flush to the edge)
+   when returning to Auto Trader from another main tab. */
+#trader-content.trader-content--fullbleed {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* The Stats tab: the toolbar, its notices and the sheet, one under another in the page's
+   one scroll. */
+#stats-tab > * + * {
+  margin-block-start: var(--spacing-md);
+}
+
+#strategies-tab {
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+
+#strategies-tab > * {
+  animation: none; /* avoid the fade transform clipping the full-height editor */
+}
+
+.trader-tab-content > * {
+  --fade-rise: 0;
+
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* ============================================================================
+   Shared Components - Cards
+   ============================================================================ */
+
+/* Base card component */
+.card-base {
+  background: var(--card-bg);
+  border-radius: var(--radius-md);
+  padding: 0.875rem;
+  box-shadow: 0 1px 3px rgb(0, 0, 0, 0.1);
+  transition: box-shadow var(--transition-base);
+}
+
+.card-base:hover {
+  box-shadow: 0 4px 12px rgb(0, 0, 0, 0.1);
+}
+
+/* ============================================================================
+   Form Components (Shared across tabs)
+   ============================================================================ */
+
+.form-section {
+  background: var(--card-bg);
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 3px rgb(0, 0, 0, 0.1);
+}
+
+.form-section.disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.form-section h4 {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.trader-page .form-group .hint {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 400;
+  margin-top: 0.25rem;
+}
+
+.trader-page .form-group.readonly {
+  opacity: 0.7;
+}
+
+.readonly-value {
+  padding: 0.5rem;
+  background: var(--bg-secondary);
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  font-family: var(--font-data);
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+}
+
+.hint-text {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+.info-text {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+/* Status List */
+.status-list {
+  margin-top: 0.75rem;
+}
+
+/* ============================================================================
+   Utility Classes
+   ============================================================================ */
+
+/* Links */
+.link {
+  color: var(--primary-color);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+/* ============================================================================
+   Tab Feature Status Badges
+   ============================================================================ */
+
+/* Tab status badge */
+.sub-tab .tab-status-badge {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 2px;
+  font-size: 0.5rem;
+  font-weight: 600;
+  padding: 1px 4px;
+  border-radius: var(--radius-sm, 4px);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.sub-tab .tab-status-badge.coming-soon {
+  background: var(--warning-alpha-20, rgb(255, 193, 7, 0.2));
+  color: var(--warning-color);
+}
+
+.sub-tab .tab-status-badge.beta {
+  background: var(--primary-alpha-20, rgb(88, 166, 255, 0.2));
+  color: var(--primary-color);
+}
+
+.sub-tab .tab-status-badge.disabled {
+  background: var(--text-muted);
+  color: var(--bg-primary);
+  opacity: 0.7;
+}
+
+/* Make tab buttons position relative for badge positioning */
+[data-page="trader"] .sub-tab {
+  position: relative;
+}
+
+/* Disabled tab styling */
+.sub-tab.tab-feature-disabled,
+.sub-tab.tab-feature-coming-soon {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sub-tab.tab-feature-disabled:hover,
+.sub-tab.tab-feature-coming-soon:hover {
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: transparent;
+}
+
+/* Beta tab styling - still usable but with indicator */
+.sub-tab.tab-feature-beta {
+  /* Beta tabs are fully functional, just have a badge */
+}
+
+/* ============================================================================
+   Responsive Layout Adjustments
+   ============================================================================ */
+
+@media (width <= 768px) {
+  .trader-page {
+    --trader-horizontal-padding: 1rem;
+    --trader-vertical-gap: 1.1rem;
+    --trader-card-padding: 1rem;
+  }
+
+  .trader-page .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .exit-bar-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* Hide badges on very small screens to save space */
+  .sub-tab .tab-status-badge {
+    display: none;
+  }
+}
+

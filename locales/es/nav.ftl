@@ -1,0 +1,37 @@
+## Tabs
+
+nav-home = Inicio
+nav-assistant = Asistente
+nav-positions = Posiciones
+nav-tokens = Tokens
+nav-filtering = Filtrado
+nav-trader = Auto Trader
+nav-copy = Copy Trading
+nav-perps = Perps
+nav-wallets = Billeteras
+nav-transactions = Transacciones
+nav-services = Servicios
+nav-events = Eventos
+nav-config = Config
+nav-setup = Preparación
+
+## Page titles (browser tab title, before the product name)
+
+nav-page-title-home = Inicio
+nav-page-title-assistant = Asistente
+nav-page-title-positions = Posiciones
+nav-page-title-tokens = Tokens
+nav-page-title-filtering = Filtrado
+nav-page-title-trader = Auto Trader
+nav-page-title-copy = Copy Trading
+nav-page-title-perps = Copy Trading de Perps
+nav-page-title-wallets = Billeteras
+nav-page-title-transactions = Transacciones
+nav-page-title-services = Servicios
+nav-page-title-events = Eventos
+nav-page-title-config = Configuración
+nav-page-title-initialization = Preparación
+nav-page-title-login = Inicio de sesión
+
+nav-migration = Migración
+nav-page-title-migration = Panel de migración

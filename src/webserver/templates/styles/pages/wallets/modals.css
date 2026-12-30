@@ -1,0 +1,32 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* Form Styles */
+.wallet-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.wallets-page .form-group label .required {
+  color: var(--error-color);
+}
+
+.wallets-page .form-group small {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+/* Form Actions */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+  padding-top: var(--spacing-sm);
+}
+
+/* The dialogs toggle these with the `hidden` attribute, which their `display` rules
+   would otherwise outrank. */
+.wallets-page :is(.form-group, .form-error, .btn)[hidden] {
+  display: none;
+}

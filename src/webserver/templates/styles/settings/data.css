@@ -1,0 +1,173 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* =============================================================================
+   DATA TAB - Storage Overview and Config Management
+   ============================================================================= */
+
+/* The storage overview and the data directory share one card, the same shape as
+   the configuration card below it (actions, then the config location). */
+.data-overview-card {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.data-stats-loading {
+  color: var(--text-muted);
+  font-style: italic;
+  text-align: center;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.data-stats-loading i {
+  animation: spin 1s linear infinite;
+}
+
+.data-total-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, var(--primary-alpha-10), var(--primary-alpha-5));
+  border-radius: var(--radius-lg);
+  margin-bottom: 16px;
+}
+
+.data-total-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.data-total-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-family: var(--font-data);
+  color: var(--link-color);
+}
+
+.data-db-list {
+  display: grid;
+  gap: 8px;
+}
+
+.data-db-item {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--bg-primary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+}
+
+.data-db-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.data-db-bar-container {
+  height: 6px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.data-db-bar {
+  height: 100%;
+  background: var(--link-color);
+  border-radius: var(--radius-sm);
+  transition: width var(--transition-normal);
+}
+
+.data-db-size {
+  font-size: 0.75rem;
+  font-family: var(--font-data);
+  color: var(--text-muted);
+  min-width: 60px;
+  text-align: end;
+}
+
+/* Free disk space and the last cleanup, under the category bars. */
+.data-facts {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.data-fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.8rem;
+}
+
+.data-fact-label {
+  color: var(--text-muted);
+}
+
+.data-fact-value {
+  font-family: var(--font-data);
+  color: var(--text-secondary);
+  text-align: end;
+}
+
+.data-fact-value.warning {
+  color: var(--warning-color);
+}
+
+/* Config Management */
+.config-actions-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.config-info-box {
+  padding: 12px 20px;
+}
+
+.config-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.config-info-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.config-info-value {
+  font-size: 0.8rem;
+  font-family: var(--font-data);
+  color: var(--text-secondary);
+  word-break: break-all;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.config-info-value:hover {
+  background: var(--bg-card-hover);
+  color: var(--link-color);
+  border-color: var(--primary-alpha-20);
+}

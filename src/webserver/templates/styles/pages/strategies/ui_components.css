@@ -1,0 +1,108 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* ==========================================================================
+   Strategy kind colours: the one pair for every strategy surface. Entry is blue
+   and Exit is amber; red stays reserved for errors. The roster's Entry and Exit
+   view switch is a shared segmented control and keeps its own colours.
+   ========================================================================== */
+.strategy-type-badge.entry,
+.type-card[data-type="ENTRY"] {
+  --strategy-kind-color: var(--primary-color);
+  --strategy-kind-tint: var(--primary-alpha-10);
+}
+
+.strategy-type-badge.exit,
+.type-card[data-type="EXIT"] {
+  --strategy-kind-color: var(--warning-color);
+  --strategy-kind-tint: var(--warning-alpha-10);
+}
+
+/* ==========================================================================
+   Strategy Type (`strategyTypeMarker`: editor header, roster All view): the kind's
+   bare glyph in its colour inline with its name, set like the mode marker beside it
+   ========================================================================== */
+.strategy-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.strategy-type-badge i {
+  line-height: 1;
+  color: var(--strategy-kind-color);
+}
+
+/* ==========================================================================
+   Create Strategy Modal
+   ========================================================================== */
+.create-strategy-modal .modal-desc {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin: 0 0 1.25rem;
+}
+
+.strategy-type-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.type-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.25rem 1rem;
+  background: var(--background-color);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all var(--transition-base);
+  text-align: center;
+}
+
+.type-card:hover {
+  border-color: var(--strategy-kind-color);
+  background: var(--hover-color);
+  transform: translateY(-2px);
+}
+
+/* The kind the dialog was opened for. */
+.type-card[aria-pressed="true"] {
+  border-color: var(--strategy-kind-color);
+  background: var(--strategy-kind-tint);
+}
+
+.type-card:active {
+  transform: translateY(0);
+}
+
+.type-card .type-icon {
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--strategy-kind-color);
+}
+
+.type-card .type-icon i {
+  font-size: 28px;
+}
+
+.type-card .type-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.type-card .type-desc {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}

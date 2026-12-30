@@ -1,0 +1,209 @@
+<!-- Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+     SPDX-License-Identifier: BUSL-1.1
+
+     Strategies sub-tab - the strategy roster, the rule editor a roster row opens and the condition catalog dialog. -->
+
+<div class="strategies-page">
+  <!-- Roster: every strategy of the current kind view, with its status and figures -->
+  <section class="strategies-roster" id="strategies-roster"></section>
+
+  <!-- Editor: the strategy a roster row opened, with the way back to the roster -->
+  <main class="strategy-editor" id="strategy-editor" hidden>
+    <!-- Toolbar: one row that never wraps -->
+    <header class="editor-header" id="editor-header">
+      <div class="editor-identity">
+        <button type="button" class="btn btn-sm btn-ghost editor-action editor-back" id="strategy-back">
+          <i class="icon-arrow-left" aria-hidden="true"></i>
+          <span class="editor-action-label" data-l10n-id="strategies-back"></span>
+        </button>
+        <span class="editor-identity-marker" id="strategy-type-marker"></span>
+        <span class="editor-identity-marker" id="strategy-mode-marker" hidden></span>
+        <input
+          type="text"
+          id="strategy-name"
+          data-l10n-id="strategies-editor-name"
+          class="strategy-name-input"
+          spellcheck="false"
+        />
+        <span class="editor-dirty-dot" id="editor-dirty-dot" data-l10n-id="strategies-editor-dirty"></span>
+      </div>
+      <div class="editor-controls">
+        <button type="button" class="btn btn-sm editor-action editor-action-lead" id="test-strategy">
+          <i class="icon-flask-conical" aria-hidden="true"></i>
+          <span class="editor-action-label" data-l10n-id="strategies-action-test"></span>
+        </button>
+        <button type="button" class="btn btn-sm editor-action" id="validate-strategy">
+          <i class="icon-circle-check" aria-hidden="true"></i>
+          <span class="editor-action-label" data-l10n-id="strategies-action-validate"></span>
+        </button>
+        <button type="button" class="btn btn-sm editor-action" id="export-strategy">
+          <i class="icon-upload" aria-hidden="true"></i>
+          <span class="editor-action-label" data-l10n-id="strategies-action-export"></span>
+        </button>
+        <button type="button" class="btn btn-primary btn-sm editor-save-btn" id="save-strategy">
+          <i class="icon-save"></i> <span data-l10n-id="common-action-save"></span>
+        </button>
+        <label class="toggle editor-active">
+          <span data-l10n-id="strategies-editor-active"></span>
+          <input type="checkbox" id="strategy-enabled-toggle" />
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+    </header>
+
+    <!-- Scrollable Content Area: the strategy settings, then the root rule group -->
+    <div class="editor-scroll-area" id="editor-scroll-area">
+      <div class="conditions-container">
+        <div class="editor-settings" id="editor-settings">
+          <div class="editor-field">
+            <label for="strategy-timeframe" data-l10n-id="strategies-editor-timeframe"></label>
+            <select id="strategy-timeframe" data-custom-select data-cs-fit-options></select>
+          </div>
+          <div class="editor-field">
+            <label for="strategy-priority" data-l10n-id="strategies-editor-order"></label>
+            <input type="number" id="strategy-priority" min="1" max="100" step="1" />
+          </div>
+          <div class="editor-field editor-entry-binding-field" id="entry-binding-field" hidden>
+            <span
+              class="editor-field-label"
+              id="entry-binding-label"
+              data-l10n-id="strategies-editor-entry-binding-label"
+            ></span>
+            <button
+              type="button"
+              class="btn btn-sm editor-panel-toggle"
+              id="toggle-entry-binding"
+              aria-expanded="false"
+              aria-controls="strategy-entry-binding-panel"
+              aria-labelledby="entry-binding-label entry-binding-summary"
+            >
+              <i class="icon-waypoints" aria-hidden="true"></i>
+              <span id="entry-binding-summary"></span>
+              <i class="icon-chevron-down editor-panel-chevron" aria-hidden="true"></i>
+            </button>
+          </div>
+          <button
+            type="button"
+            class="btn btn-sm editor-panel-toggle editor-description-toggle"
+            id="toggle-description"
+            aria-expanded="false"
+            aria-controls="strategy-description-panel"
+          >
+            <i class="icon-file-text" aria-hidden="true"></i>
+            <span data-l10n-id="strategies-editor-description"></span>
+            <i class="icon-chevron-down editor-panel-chevron" aria-hidden="true"></i>
+          </button>
+        </div>
+        <p class="editor-new-mode-hint" id="strategy-new-mode-hint" data-l10n-id="strategies-editor-new-mode-hint" hidden></p>
+        <div class="editor-entry-binding" id="strategy-entry-binding-panel" hidden>
+          <p
+            class="editor-entry-binding-hint"
+            id="strategy-entry-binding-label"
+            data-l10n-id="strategies-editor-entry-binding-hint"
+          ></p>
+          <div
+            class="editor-entry-binding-list"
+            id="strategy-entry-binding"
+            role="group"
+            aria-labelledby="strategy-entry-binding-label"
+          ></div>
+        </div>
+        <div class="editor-description" id="strategy-description-panel" hidden>
+          <textarea
+            id="strategy-description"
+            rows="2"
+            data-l10n-id="strategies-editor-description-field"
+          ></textarea>
+        </div>
+        <div class="conditions-list" id="conditions-list"></div>
+      </div>
+    </div>
+
+    <!-- Sticky Footer -->
+    <footer class="editor-footer" id="editor-footer">
+      <div class="strategy-test-line" id="strategy-test-line" hidden>
+        <div class="strategy-test-summary" id="strategy-test-result" aria-live="polite"></div>
+        <button
+          type="button"
+          class="btn-icon strategy-test-close"
+          id="strategy-test-close"
+          data-l10n-id="strategies-modal-close"
+        >
+          <i class="icon-x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <button type="button" class="rule-problems" id="rule-problems" hidden></button>
+      <div class="editor-footer-actions">
+        <button type="button" class="btn btn-outline rule-add-btn" id="add-condition">
+          <i class="icon-plus"></i> <span data-l10n-id="strategies-add-condition"></span>
+        </button>
+        <button type="button" class="btn btn-outline rule-add-btn" id="add-group">
+          <i class="icon-plus"></i> <span data-l10n-id="strategies-add-group"></span>
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Condition Catalog Modal -->
+  <div class="modal-overlay condition-catalog-modal" id="condition-catalog-modal" hidden>
+    <div
+      class="modal-dialog condition-catalog-content"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="condition-catalog-title"
+    >
+      <div class="modal-header">
+        <h3 id="condition-catalog-title"><i class="icon-puzzle"></i> <span data-l10n-id="strategies-add-condition"></span></h3>
+        <button type="button" class="modal-close" id="close-condition-catalog" data-dialog-close data-l10n-id="strategies-modal-close">
+          <i class="icon-x"></i>
+        </button>
+      </div>
+      <div class="modal-body condition-catalog-body">
+        <nav class="catalog-rail" id="catalog-categories" data-l10n-id="strategies-catalog-categories"></nav>
+        <div class="catalog-main">
+          <div class="search-wrapper catalog-search">
+            <input
+              type="text"
+              id="condition-search"
+              data-l10n-id="strategies-catalog-search"
+              autocomplete="off"
+            />
+            <i class="icon-search search-icon" aria-hidden="true"></i>
+            <button type="button" class="search-clear" id="clear-search" data-l10n-id="strategies-catalog-search-clear"><i class="icon-x" aria-hidden="true"></i></button>
+          </div>
+          <div class="catalog-list" id="catalog-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Strategy Type Selection Modal -->
+  <div class="modal-overlay create-strategy-modal" id="create-strategy-modal" hidden>
+    <div class="modal-dialog modal-sm" role="dialog" aria-modal="true" aria-labelledby="create-strategy-title">
+      <div class="modal-header">
+        <h3 id="create-strategy-title"><i class="icon-plus"></i> <span data-l10n-id="strategies-create-title"></span></h3>
+        <button type="button" class="modal-close" id="create-strategy-close" data-dialog-close data-l10n-id="strategies-modal-close">
+          <i class="icon-x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc" data-l10n-id="strategies-create-prompt"></p>
+        <div class="strategy-type-cards">
+          <button type="button" class="type-card" data-type="ENTRY">
+            <span class="type-icon"><i class="icon-log-in" aria-hidden="true"></i></span>
+            <span class="type-name" data-l10n-id="strategies-create-entry-name"></span>
+            <span class="type-desc" data-l10n-id="strategies-create-entry-description"></span>
+          </button>
+          <button type="button" class="type-card" data-type="EXIT">
+            <span class="type-icon"><i class="icon-log-out" aria-hidden="true"></i></span>
+            <span class="type-name" data-l10n-id="strategies-create-exit-name"></span>
+            <span class="type-desc" data-l10n-id="strategies-create-exit-description"></span>
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancel-create-strategy" data-dialog-close data-l10n-id="common-action-cancel"></button>
+      </div>
+    </div>
+  </div>
+</div>

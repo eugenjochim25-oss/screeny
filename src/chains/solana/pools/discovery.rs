@@ -1,0 +1,713 @@
+// Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+// SPDX-License-Identifier: BUSL-1.1
+
+//! Pool discovery module
+//!
+//! This module orchestrates pool discovery for watched tokens by:
+//! 1. Building token list (filtered + position tokens)
+//! 2. Fetching pool snapshots from tokens module (which handles all caching, deduplication, selection)
+//! 3. Converting canonical pools to PoolDescriptor format
+//! 4. Sending to analyzer for classification
+//!
+//! All pool data fetching, caching, deduplication, and canonical selection is handled by tokens/pools module.
+
+use super::types::ProgramKind;
+
+use super::analyzer::{AnalyzerMessage, PoolAnalyzer};
+use super::decode_utils::is_sol_mint;
+use crate::chains::solana::constants::SOL_MINT;
+use crate::chains::solana::pools::service::get_pool_analyzer;
+use crate::chains::solana::swaps::direct::venues::pumpfun_legacy::bonding_curve_address;
+use crate::chains::{adapter_for, AssetId, ChainId, PoolId};
+use crate::events::{record_safe, Event, EventCategory};
+use crate::logger::{self, LogTag};
+use crate::pools::types::{max_watched_tokens, PoolDescriptor};
+use crate::tokens::{get_token_pools_snapshot, prefetch_token_pools, TokenDatabase};
+use crate::utils::run_or_shutdown;
+
+use crate::chains::solana::solana_sdk::pubkey::Pubkey;
+use std::collections::{HashMap, HashSet};
+use std::str::FromStr;
+use std::sync::atomic::AtomicBool;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+use tokio::sync::Notify;
+
+// Timing constants
+const DISCOVERY_TICK_INTERVAL_SECS: u64 = 5;
+
+/// Whether discovery drops a token's pool because the token is blacklisted.
+///
+/// The token blacklist refuses new entries (`trader::admission`); it does not stop marking
+/// what the wallet already owns. A position, held or paper-held token keeps its live pool
+/// price, or its P&L and the reported wallet worth fall back to slower API and market
+/// prices. A failed blacklist read does not skip the pool.
+pub fn skips_blacklisted_token(
+    db: &TokenDatabase,
+    token_mint: &str,
+    owned_mints: &HashSet<String>,
+) -> bool {
+    !owned_mints.contains(token_mint) && db.is_blacklisted(token_mint).unwrap_or(false)
+}
+
+/// The analysis request that prices an owned mint no indexer lists a native pair for.
+///
+/// A fresh pump.fun token — what a copy of a leader's buy holds — is often not listed
+/// yet, or listed only against a non-SOL quote, so its snapshot has no canonical pool
+/// and the exit rules get no pool price. The token's pump.fun bonding curve is derived
+/// from the mint alone and exists for as long as the token trades on the curve: sent to
+/// the analyzer it is fetched, classified by its owner and priced like any other pool.
+/// A mint that is not a pump.fun token has no such account; the analyzer records that
+/// as a structural failure and leaves the mint to the API price.
+///
+/// `None` for a mint the wallet does not own and for an address that is not a pubkey.
+fn unlisted_owned_mint_request(mint: &str, owned: bool) -> Option<AnalyzerMessage> {
+    if !owned {
+        return None;
+    }
+    let mint = Pubkey::from_str(mint).ok()?;
+    Some(AnalyzerMessage::AnalyzePool {
+        pool_id: bonding_curve_address(&mint),
+        program_id: Pubkey::default(),
+        base_mint: mint,
+        quote_mint: Pubkey::from_str(SOL_MINT).expect("the SOL mint constant is a valid pubkey"),
+        liquidity_usd: 0.0,
+        volume_h24_usd: 0.0,
+    })
+}
+
+/// Send the bonding-curve fallback for an owned mint no indexer lists a native pair
+/// for; whether a request was sent.
+///
+/// The analyzer confirms an analyzed pool and skips a blacklisted one without an RPC
+/// call, so a repeat is free. Only the first request for a mint is logged at info.
+async fn send_bonding_curve_fallback(analyzer: &PoolAnalyzer, mint: &str, owned: bool) -> bool {
+    let Some(request) = unlisted_owned_mint_request(mint, owned) else {
+        return false;
+    };
+    let pool_id = match &request {
+        AnalyzerMessage::AnalyzePool { pool_id, .. } => *pool_id,
+        AnalyzerMessage::Shutdown => return false,
+    };
+    let first_request = analyzer.get_pool(&pool_id).is_none()
+        && !crate::pools::db::is_pool_blacklisted(ChainId::Solana, &pool_id.to_string())
+            .await
+            .unwrap_or(false);
+
+    if analyzer.get_sender().send(request).is_err() {
+        return false;
+    }
+
+    let message = format!(
+        "No indexer pool for owned mint={mint}; pricing its pump.fun bonding curve {pool_id}"
+    );
+    if first_request {
+        logger::info(LogTag::PoolDiscovery, &message);
+    } else {
+        logger::debug(LogTag::PoolDiscovery, &message);
+    }
+    true
+}
+
+/// Pool discovery service state
+pub struct PoolDiscovery {
+    known_pools: HashMap<Pubkey, PoolDescriptor>,
+    watched_tokens: Vec<String>,
+    /// Set once a discovery loop has been started for this instance.
+    loop_claimed: AtomicBool,
+    operations: Arc<std::sync::atomic::AtomicU64>,
+    errors: Arc<std::sync::atomic::AtomicU64>,
+    pools_discovered: Arc<std::sync::atomic::AtomicU64>,
+}
+
+impl PoolDiscovery {
+    /// Create new pool discovery instance
+    pub fn new() -> Self {
+        Self {
+            known_pools: HashMap::new(),
+            watched_tokens: Vec::new(),
+            loop_claimed: AtomicBool::new(false),
+            operations: Arc::new(std::sync::atomic::AtomicU64::new(0)),
+            errors: Arc::new(std::sync::atomic::AtomicU64::new(0)),
+            pools_discovered: Arc::new(std::sync::atomic::AtomicU64::new(0)),
+        }
+    }
+
+    /// Get metrics for this discovery instance
+    pub fn get_metrics(&self) -> (u64, u64, u64) {
+        (
+            self.operations.load(std::sync::atomic::Ordering::Relaxed),
+            self.errors.load(std::sync::atomic::Ordering::Relaxed),
+            self.pools_discovered
+                .load(std::sync::atomic::Ordering::Relaxed),
+        )
+    }
+
+    /// Claim this instance's single discovery loop; `false` when a loop was
+    /// already started.
+    pub(super) fn claim_loop(&self) -> bool {
+        !self
+            .loop_claimed
+            .swap(true, std::sync::atomic::Ordering::SeqCst)
+    }
+
+    /// Run the discovery loop until shutdown. A discovery tick in flight is
+    /// abandoned on shutdown.
+    pub(super) async fn run_discovery_loop(self: Arc<Self>, shutdown: Arc<Notify>) {
+        logger::info(LogTag::PoolDiscovery, "Starting pool discovery task");
+
+        let interval_seed = DISCOVERY_TICK_INTERVAL_SECS;
+
+        let operations = Arc::clone(&self.operations);
+        let errors = Arc::clone(&self.errors);
+        let pools_discovered = Arc::clone(&self.pools_discovered);
+
+        let mut current_interval = interval_seed;
+        let mut interval = tokio::time::interval(Duration::from_secs(current_interval));
+
+        loop {
+            tokio::select! {
+              _ = shutdown.notified() => {
+                logger::info(LogTag::PoolDiscovery, "Pool discovery task shutting down");
+                break;
+              }
+              _ = interval.tick() => {
+                let tick = Self::batched_discovery_tick_with_metrics(&operations, &errors, &pools_discovered);
+                match run_or_shutdown(&shutdown, tick).await {
+                  None => {
+                    logger::info(LogTag::PoolDiscovery, "Pool discovery task shutting down");
+                    break;
+                  }
+                  Some(Ok(discovered)) => {
+                    operations.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    pools_discovered.fetch_add(discovered as u64, std::sync::atomic::Ordering::Relaxed);
+                  }
+                  Some(Err(_)) => {
+                    errors.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                  }
+                }
+
+                let updated_interval = DISCOVERY_TICK_INTERVAL_SECS;
+                if updated_interval != current_interval {
+                  current_interval = updated_interval;
+                  interval = tokio::time::interval(Duration::from_secs(current_interval));
+                }
+              }
+            }
+        }
+    }
+
+    /// Execute one batched discovery tick: fetch canonical pools from tokens module and stream to analyzer
+    async fn batched_discovery_tick_with_metrics(
+        _operations: &Arc<std::sync::atomic::AtomicU64>,
+        _errors: &Arc<std::sync::atomic::AtomicU64>,
+        _pools_discovered: &Arc<std::sync::atomic::AtomicU64>,
+    ) -> crate::chains::solana::Result<usize> {
+        let tick_start = Instant::now();
+
+        let max_watched = max_watched_tokens();
+
+        record_safe(Event::info(
+            EventCategory::Pool,
+            Some("discovery_tick_started".to_owned()),
+            None,
+            None,
+            serde_json::json!({}),
+        ))
+        .await;
+
+        // Build token list from the tokens that passed filtering. Pure copy
+        // mode leaves them out: nothing trades a token the copy tasks did not
+        // mirror, so its pools get neither a fetcher poll nor an analyzer pass.
+        // The held tokens below join either way.
+        let mut tokens: Vec<String> = crate::helius::pure_mode::discovery_tail(
+            crate::tokens::get_passed_tokens(ChainId::Solana),
+            crate::helius::pure_mode::screener_paused(),
+        );
+
+        // These lists carry no chain; only addresses valid on Solana enter
+        // Solana discovery.
+        let adapter = adapter_for(ChainId::Solana);
+        let on_solana = |mints: Vec<String>| -> Vec<String> {
+            mints
+                .into_iter()
+                .filter(|mint| adapter.validate_address(mint).is_ok())
+                .collect()
+        };
+
+        // Always include the tokens the live and paper books hold, copy-trading paper
+        // holdings among them: they are marked and exited at the pool price.
+        let open_position_mints: Vec<String> =
+            on_solana(crate::positions::books::held_mints().await);
+        // ...and everything the wallet actually holds. A token the bot never traded (an
+        // airdrop, a buy made elsewhere) would otherwise never be priced, so it would
+        // count as zero in the wallet's worth — silently understating the headline.
+        // These are the mints whose price the reported worth depends on, so they rank
+        // with position tokens, not with the discovery tail.
+        let held_mints: Vec<String> = on_solana(crate::wallet::get_held_mints());
+        // Mints the wallet owns or marks: position, held and paper-held tokens. Their price is
+        // what the P&L and the reported worth depend on.
+        let owned_mints: HashSet<String> = open_position_mints
+            .iter()
+            .chain(held_mints.iter())
+            .cloned()
+            .collect();
+        let initial_count = tokens.len();
+
+        let mut token_set: HashSet<String> = tokens.iter().cloned().collect();
+
+        for mint in open_position_mints.iter().chain(held_mints.iter()) {
+            if !token_set.contains(mint) {
+                token_set.insert(mint.clone());
+                tokens.push(mint.clone());
+            }
+        }
+
+        let added_count = tokens.len() - initial_count;
+        if added_count > 0 {
+            logger::debug(
+                LogTag::PoolDiscovery,
+                &format!(
+                    "Added {} position/wallet-held tokens to monitoring set",
+                    added_count
+                ),
+            );
+        }
+
+        if tokens.is_empty() {
+            logger::debug(LogTag::PoolDiscovery, "No tokens to discover this tick");
+            return Ok(0);
+        }
+
+        // Cap to max_watched, prioritizing tokens we hold or have a live or paper round
+        // in — those are the ones a missing price actually costs the
+        // user (a wrong P&L, an understated wallet worth, a paper exit rule that never
+        // fires). Discovery candidates take what is left.
+        if tokens.len() > max_watched {
+            let (mut priority_tokens, mut other_tokens): (Vec<String>, Vec<String>) = tokens
+                .into_iter()
+                .partition(|mint| owned_mints.contains(mint));
+
+            let remaining_slots = max_watched.saturating_sub(priority_tokens.len());
+            other_tokens.truncate(remaining_slots);
+
+            let prioritized = priority_tokens.len();
+            priority_tokens.extend(other_tokens);
+            tokens = priority_tokens;
+
+            logger::info(
+                LogTag::PoolDiscovery,
+                &format!(
+                    "Truncated to {} tokens (prioritized {} position/held tokens)",
+                    tokens.len(),
+                    prioritized
+                ),
+            );
+        }
+
+        logger::debug(
+            LogTag::PoolDiscovery,
+            &format!("Discovery tick: {} tokens queued", tokens.len()),
+        );
+
+        // Prefetch pool snapshots (triggers tokens module caching)
+        prefetch_token_pools(ChainId::Solana, &tokens).await;
+
+        // Convert canonical pools to descriptors for analyzer
+        let mut sent_count = 0;
+        let mut tokens_with_pools = 0;
+        let mut blacklist_filtered = 0;
+
+        if let Some(analyzer) = get_pool_analyzer() {
+            let sender = analyzer.get_sender();
+
+            for mint in tokens.iter() {
+                // Get snapshot from tokens module (already cached, deduplicated, canonical selected)
+                let snapshot = match get_token_pools_snapshot(ChainId::Solana, mint).await {
+                    Ok(Some(s)) => s,
+                    Ok(None) => {
+                        logger::debug(
+                            LogTag::PoolDiscovery,
+                            &format!("No pool snapshot for mint={mint}"),
+                        );
+                        if send_bonding_curve_fallback(
+                            &analyzer,
+                            mint,
+                            owned_mints.contains(mint),
+                        )
+                        .await
+                        {
+                            sent_count += 1;
+                        }
+                        continue;
+                    }
+                    Err(e) => {
+                        logger::debug(
+                            LogTag::PoolDiscovery,
+                            &format!("Failed to get snapshot for mint={mint}: {e}"),
+                        );
+                        continue;
+                    }
+                };
+
+                // Use canonical pool address (already selected by tokens/pools module)
+                let canonical_address = match snapshot.canonical_pool_address {
+                    Some(addr) => addr,
+                    None => {
+                        logger::debug(
+                            LogTag::PoolDiscovery,
+                            &format!("No canonical pool for mint={mint}"),
+                        );
+                        if send_bonding_curve_fallback(
+                            &analyzer,
+                            mint,
+                            owned_mints.contains(mint),
+                        )
+                        .await
+                        {
+                            sent_count += 1;
+                        }
+                        continue;
+                    }
+                };
+
+                tokens_with_pools += 1;
+
+                // Find the canonical pool in the snapshot
+                let canonical_pool = snapshot
+                    .pools
+                    .iter()
+                    .find(|p| p.pool_address == canonical_address);
+
+                let canonical_pool = match canonical_pool {
+                    Some(p) => p,
+                    None => {
+                        logger::warning(
+                            LogTag::PoolDiscovery,
+                            &format!(
+                                "Canonical pool {} not found in snapshot for mint={}",
+                                canonical_address, mint
+                            ),
+                        );
+                        continue;
+                    }
+                };
+
+                // Check pool blacklist — if the canonical pool is blacklisted,
+                // try to find the best non-blacklisted SOL-pair alternative
+                // before giving up on this token entirely. This handles graduated
+                // PumpFun tokens whose bonding-curve pool is blacklisted but
+                // have working AMM pools available.
+                let mut effective_canonical_pool = canonical_pool.clone();
+                let mut effective_canonical_address = canonical_address.clone();
+
+                match crate::pools::db::is_pool_blacklisted(
+                    crate::chains::ChainId::Solana,
+                    &canonical_address,
+                )
+                .await
+                {
+                    Ok(true) => {
+                        // Canonical pool is blacklisted — look for an alternative
+                        let mut sorted_pools: Vec<_> = snapshot
+                            .pools
+                            .iter()
+                            .filter(|p| p.is_native_pair && p.pool_address != canonical_address)
+                            .collect();
+                        sorted_pools.sort_by(|a, b| {
+                            let metric_a = crate::tokens::calculate_pool_metric(
+                                crate::chains::ChainId::Solana,
+                                a,
+                            );
+                            let metric_b = crate::tokens::calculate_pool_metric(
+                                crate::chains::ChainId::Solana,
+                                b,
+                            );
+                            metric_b
+                                .partial_cmp(&metric_a)
+                                .unwrap_or(std::cmp::Ordering::Equal)
+                        });
+
+                        let mut found_alternative = false;
+                        for alt_pool in sorted_pools {
+                            match crate::pools::db::is_pool_blacklisted(
+                                crate::chains::ChainId::Solana,
+                                &alt_pool.pool_address,
+                            )
+                            .await
+                            {
+                                Ok(false) => {
+                                    effective_canonical_pool = alt_pool.clone();
+                                    effective_canonical_address = alt_pool.pool_address.clone();
+                                    found_alternative = true;
+                                    logger::info(
+                                        LogTag::PoolDiscovery,
+                                        &format!(
+                                            "Using alternative pool {} for mint={} (blacklisted canonical {})",
+                                            alt_pool.pool_address, mint, canonical_address
+                                        ),
+                                    );
+                                    break;
+                                }
+                                _ => continue,
+                            }
+                        }
+
+                        if !found_alternative {
+                            blacklist_filtered += 1;
+                            continue;
+                        }
+                    }
+                    Ok(false) => {}
+                    Err(e) => {
+                        logger::warning(
+                            LogTag::PoolDiscovery,
+                            &format!(
+                                "Failed to check pool blacklist for {}: {} - skipping",
+                                canonical_address, e
+                            ),
+                        );
+                        blacklist_filtered += 1;
+                        continue;
+                    }
+                }
+
+                // Check token blacklist
+                let token_mint = if is_sol_mint(&effective_canonical_pool.base_mint) {
+                    &effective_canonical_pool.quote_mint
+                } else {
+                    &effective_canonical_pool.base_mint
+                };
+
+                if let Some(db) = crate::tokens::database::database(crate::chains::ChainId::Solana)
+                {
+                    if skips_blacklisted_token(&db, token_mint, &owned_mints) {
+                        logger::debug(
+                            LogTag::PoolDiscovery,
+                            &format!("Skipping pool for blacklisted token: {token_mint}"),
+                        );
+                        blacklist_filtered += 1;
+                        continue;
+                    }
+                }
+
+                // Parse addresses
+                let pool_id = match Pubkey::from_str(&effective_canonical_address) {
+                    Ok(pk) => pk,
+                    Err(e) => {
+                        logger::warning(
+                            LogTag::PoolDiscovery,
+                            &format!(
+                                "Invalid pool address {}: {}",
+                                effective_canonical_address, e
+                            ),
+                        );
+                        continue;
+                    }
+                };
+
+                let base_mint = match Pubkey::from_str(&effective_canonical_pool.base_mint) {
+                    Ok(pk) => pk,
+                    Err(e) => {
+                        logger::warning(
+                            LogTag::PoolDiscovery,
+                            &format!(
+                                "Invalid base mint {}: {}",
+                                effective_canonical_pool.base_mint, e
+                            ),
+                        );
+                        continue;
+                    }
+                };
+
+                let quote_mint = match Pubkey::from_str(&effective_canonical_pool.quote_mint) {
+                    Ok(pk) => pk,
+                    Err(e) => {
+                        logger::warning(
+                            LogTag::PoolDiscovery,
+                            &format!(
+                                "Invalid quote mint {}: {}",
+                                effective_canonical_pool.quote_mint, e
+                            ),
+                        );
+                        continue;
+                    }
+                };
+
+                // Send to analyzer
+                let _ = sender.send(super::analyzer::AnalyzerMessage::AnalyzePool {
+                    pool_id,
+                    program_id: Pubkey::default(),
+                    base_mint,
+                    quote_mint,
+                    liquidity_usd: effective_canonical_pool.liquidity_usd.unwrap_or_default(),
+                    volume_h24_usd: effective_canonical_pool.volume_h24.unwrap_or_default(),
+                });
+                sent_count += 1;
+            }
+
+            record_safe(Event::info(
+                EventCategory::Pool,
+                Some("discovery_tick_completed".to_owned()),
+                None,
+                None,
+                serde_json::json!({
+                  "tokens_with_pools": tokens_with_pools,
+                  "pools_sent_to_analyzer": sent_count,
+                  "pools_filtered_blacklist": blacklist_filtered,
+                  "token_count": tokens.len(),
+                  "duration_ms": tick_start.elapsed().as_millis(),
+                  "result": "success"
+                }),
+            ))
+            .await;
+
+            Ok(sent_count)
+        } else {
+            logger::warning(
+                LogTag::PoolDiscovery,
+                "Analyzer not initialized; cannot stream discovered pools",
+            );
+            Err(crate::chains::solana::Error::Rpc {
+                operation: "batched_discovery_tick",
+                detail: "analyzer not initialized".to_owned(),
+            })
+        }
+    }
+
+    /// Discover pools for a specific token (uses tokens module snapshot directly)
+    pub async fn discover_pools_for_token(&self, mint: &str) -> Vec<PoolDescriptor> {
+        logger::debug(
+            LogTag::PoolDiscovery,
+            &format!("Starting pool discovery for token {mint}"),
+        );
+
+        // Get snapshot from tokens module
+        let snapshot = match get_token_pools_snapshot(ChainId::Solana, mint).await {
+            Ok(Some(s)) => s,
+            Ok(None) => {
+                logger::debug(
+                    LogTag::PoolDiscovery,
+                    &format!("No pool snapshot available for mint={mint}"),
+                );
+                return Vec::new();
+            }
+            Err(e) => {
+                logger::warning(
+                    LogTag::PoolDiscovery,
+                    &format!("Failed to get pool snapshot for mint={mint}: {e}"),
+                );
+                return Vec::new();
+            }
+        };
+
+        // Convert pools to descriptors
+        let mut descriptors = Vec::new();
+        for pool in snapshot.pools.iter() {
+            if !pool.is_native_pair {
+                continue;
+            }
+
+            // Validate these are legitimate Solana addresses before trusting
+            // the external snapshot data.
+            if Pubkey::from_str(&pool.pool_address).is_err()
+                || Pubkey::from_str(&pool.base_mint).is_err()
+                || Pubkey::from_str(&pool.quote_mint).is_err()
+            {
+                continue;
+            }
+
+            let (Ok(pool_id), Ok(base_mint), Ok(quote_mint)) = (
+                PoolId::new(ChainId::Solana, pool.pool_address.clone()),
+                AssetId::new(ChainId::Solana, pool.base_mint.clone()),
+                AssetId::new(ChainId::Solana, pool.quote_mint.clone()),
+            ) else {
+                continue;
+            };
+
+            descriptors.push(PoolDescriptor {
+                pool_id,
+                program_kind: ProgramKind::Unknown.protocol_id(),
+                base_mint,
+                quote_mint,
+                reserve_accounts: Vec::new(),
+                liquidity_usd: pool.liquidity_usd.unwrap_or_default(),
+                volume_h24_usd: pool.volume_h24.unwrap_or_default(),
+                last_updated: Instant::now(),
+            });
+        }
+
+        logger::debug(
+            LogTag::PoolDiscovery,
+            &format!("Discovered {} pools for token {}", descriptors.len(), mint),
+        );
+
+        descriptors
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::chains::solana::swaps::direct::venues::pumpfun_legacy::bonding_curve_address;
+
+    /// (mint, bonding curve) pairs the pool pipeline recorded from the chain.
+    const KNOWN_CURVES: &[(&str, &str)] = &[
+    ("5akHfnSbYwsrXbfjV6i5xCmBNc8XQBS44MLeUwn9pump", "DGqQbvC9uH9m7WbbbpmdkVrU7RV9L9b38KQK8wcwhD1b"),
+    ("6ssUhLGb94pZf8AYbsnkBUFobL7gREkB7572JHXhm2oW", "6yku7PWUzcXeacGUzda89dpeLVbPpFHwutGo4kYmXbvf"),
+    ("8bMATm73VXg6ujYvzKRJVzEU7DmVRtoWejpo8zEcdBCw", "T5w61pGnNnC7ZaFEJseYJh5SMafHuXtkB1Urs3toSn6"),
+    ];
+
+    fn analyze_pool(message: AnalyzerMessage) -> (Pubkey, Pubkey, Pubkey, Pubkey) {
+        match message {
+            AnalyzerMessage::AnalyzePool {
+                pool_id,
+                program_id,
+                base_mint,
+                quote_mint,
+                ..
+            } => (pool_id, program_id, base_mint, quote_mint),
+            other => panic!("expected an analysis request, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn an_owned_mint_no_indexer_lists_is_priced_from_its_bonding_curve() {
+        let mint = Pubkey::new_unique();
+
+        let (pool_id, program_id, base_mint, quote_mint) = analyze_pool(
+            unlisted_owned_mint_request(&mint.to_string(), true)
+                .expect("an owned mint without an indexer pool gets a fallback pool"),
+        );
+
+        assert_eq!(pool_id, bonding_curve_address(&mint));
+        assert_eq!(
+            program_id,
+            Pubkey::default(),
+            "the analyzer reads the owner from the account itself"
+        );
+        assert_eq!(base_mint, mint);
+        assert_eq!(quote_mint.to_string(), SOL_MINT);
+    }
+
+    #[test]
+    fn a_mint_the_wallet_does_not_own_gets_no_fallback_pool() {
+        let mint = Pubkey::new_unique().to_string();
+
+        assert!(unlisted_owned_mint_request(&mint, false).is_none());
+    }
+
+    #[test]
+    fn an_address_that_is_not_a_pubkey_gets_no_fallback_pool() {
+        assert!(unlisted_owned_mint_request("not-a-solana-address", true).is_none());
+    }
+
+    #[test]
+    fn the_fallback_pool_is_the_bonding_curve_recorded_on_chain() {
+        for (mint, curve) in KNOWN_CURVES {
+            let mint = Pubkey::from_str(mint).expect("a recorded mint is a pubkey");
+
+            assert_eq!(bonding_curve_address(&mint).to_string(), *curve);
+        }
+    }
+}

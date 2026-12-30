@@ -1,0 +1,6 @@
+{
+  "base_directory": "/Users/trader/Library/Application Support/ScreenerBot",
+  "data_directory": "/Users/trader/Library/Application Support/ScreenerBot/data",
+  "logs_directory": "/Users/trader/Library/Application Support/ScreenerBot/logs",
+  "config_path": "/Users/trader/Library/Application Support/ScreenerBot/data/config.toml"
+}

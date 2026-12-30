@@ -1,0 +1,146 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* =============================================================================
+   Action menu primitives
+   Button-driven action menus wear the one menu look from floating.css: a flat
+   surface set apart from its trigger, edge-to-edge rows with a neutral hover.
+   Select menus are owned by custom_select.css.
+   ============================================================================= */
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  min-width: 200px;
+  max-width: min(300px, calc(100vw - 16px));
+  max-height: min(var(--menu-max-height), calc(100vh - 16px));
+  overflow-y: auto;
+  padding-block: var(--menu-padding-block);
+  background: var(--menu-bg);
+  border: 1px solid var(--menu-border);
+  border-radius: var(--menu-radius);
+  box-shadow: var(--menu-shadow);
+  z-index: var(--z-dropdown);
+  opacity: 0;
+  visibility: hidden;
+  transform: var(--menu-enter);
+  transform-origin: top;
+  transition: var(--menu-transition);
+}
+
+/* Visible from the first frame of opening, so an item can take focus at once; the
+   fade keeps its timing and closing still holds visibility until the fade ends. */
+.dropdown-menu.open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity var(--floating-duration) var(--floating-easing),
+    transform var(--floating-duration) var(--floating-easing),
+    visibility 0s;
+}
+
+.dropdown-menu[data-align="left"] {
+  inset-inline-start: 0;
+}
+
+.dropdown-menu[data-align="right"] {
+  inset-inline-end: 0;
+}
+
+/* Table link actions are portaled to the body and placed beside their trigger by
+   core/menu_manager.js, above or below it. */
+.links-dropdown-menu {
+  z-index: var(--z-menu-portal);
+  max-width: min(240px, calc(100vw - 16px));
+  transform-origin: calc(50% - var(--dir-sign) * 50%) top;
+}
+
+.links-dropdown-menu.menu-above {
+  transform: var(--menu-enter-above);
+  transform-origin: calc(50% - var(--dir-sign) * 50%) bottom;
+}
+
+.links-dropdown-menu.open {
+  transform: none;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: var(--menu-item-gap);
+  width: 100%;
+  min-height: var(--menu-item-min-height);
+  padding: var(--menu-item-padding);
+  font-family: inherit;
+  font-size: var(--menu-item-font-size);
+  font-weight: 500;
+  color: var(--text-primary);
+  text-align: start;
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition-fast);
+}
+
+.dropdown-item:hover:not(.disabled),
+.dropdown-item:focus-visible:not(.disabled) {
+  background: var(--menu-item-hover-bg);
+}
+
+/* The entry for the page on screen, in a menu of pages. */
+.dropdown-item[aria-current="page"] {
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+.dropdown-item > i {
+  flex-shrink: 0;
+  width: 16px;
+  font-size: var(--menu-item-icon-size);
+  text-align: center;
+  color: var(--menu-item-icon-color);
+}
+
+.dropdown-item.danger > i {
+  color: inherit;
+}
+
+.dropdown-item .label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropdown-item.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.dropdown-item.danger {
+  color: var(--error-color);
+}
+
+.dropdown-item.danger:hover:not(.disabled),
+.dropdown-item.danger:focus-visible:not(.disabled) {
+  background: var(--menu-item-danger-hover-bg);
+}
+
+.dropdown-divider {
+  height: 1px;
+  background: var(--menu-border);
+  margin: 4px 0;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .dropdown-menu,
+  .dropdown-item {
+    transition: none;
+  }
+}

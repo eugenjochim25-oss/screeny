@@ -1,0 +1,54 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* Wallet observation tab. The panel is a bare DataTable mount (see wallets.html),
+   so only the row-level cell styling lives here. */
+
+.watched-wallet-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.watched-wallet-state.is-streaming {
+  color: var(--success-color);
+}
+
+.watched-wallet-state.is-polling {
+  color: var(--warning-color);
+}
+
+.watched-wallet-state.is-paused {
+  color: var(--text-muted);
+}
+
+.watched-wallet-reason {
+  display: block;
+  max-width: 42ch;
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+}
+
+.watch-helius-option {
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: var(--spacing-md);
+}
+
+.watch-helius-option p {
+  margin: 0 0 var(--spacing-sm);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+@media (width <= 800px) {
+  #watched-wallets-root .data-table {
+    min-width: 770px;
+  }
+}

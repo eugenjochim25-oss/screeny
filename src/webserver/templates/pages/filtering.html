@@ -1,0 +1,15 @@
+<!-- Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+     SPDX-License-Identifier: BUSL-1.1
+
+     Filtering page shell exposing the filtering-root mount that client scripts render the filtering view into. -->
+
+<div class="page-table filtering-page-wrapper">
+  <!-- The generic filter pipeline is intentionally switched off in migration-only
+       mode. Keep this page routable for existing links, but point operators to the
+       strategy that is actually active. -->
+  <div class="filtering-legacy-banner" role="status" translate="no">
+    <strong>Legacy generic filtering is disabled in migration-only mode.</strong>
+    <span>Use the <a href="/migration">Migration Dashboard</a> to review active filters and qualified tokens.</span>
+  </div>
+  <div id="filtering-root"></div>
+</div>

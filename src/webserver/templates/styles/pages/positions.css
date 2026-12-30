@@ -1,0 +1,172 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* Positions page-specific styles */
+
+.positions-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+#positions-root {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* An origin or holding tag after the token name. Set as an uppercase caption, the
+   same treatment as the Copy Trading mode tag, so it never reads as part of the name. */
+.position-origin-label {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.position-origin-copy {
+  color: var(--info-color);
+}
+
+/* A copied position links back to the copy task that opened it. */
+.position-origin-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.position-origin-link:hover {
+  text-decoration: underline;
+}
+
+/* Derived from the wallet's own on-chain history rather than traded by the bot. */
+.position-origin-wallet {
+  color: var(--text-secondary);
+}
+
+/* The mint authority froze this token account, so the holding cannot be sold. It is
+   a warning about the holding, not an error in our data. */
+.position-frozen {
+  color: var(--warning-color);
+}
+
+/* Stands in for a number we refuse to invent (no cost basis, or history that does not
+   reconcile). Deliberately quieter than a real value so it never reads as zero. */
+.position-unknown {
+  color: var(--text-muted);
+  cursor: help;
+}
+
+/* ===========================================================================
+   Live row state — tint + caption
+   An in-flight or failed row carries a faint tint and a caption in place of the
+   token name; a healthy open row carries neither. The tint is the row's
+   `--dt-row-wash` (DataTable core), layered over zebra and hover surfaces and
+   painted by the pinned cells too.
+   =========================================================================== */
+
+/* Compact state caption on the name line (active states only) */
+.pos-state-caption {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pos-state-caption .pos-state-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* State colours come from the semantic tokens of the active theme: in-flight buys and
+   adds in the warning hue, sales and closes leaning toward the error hue, failures in
+   the error hue. */
+.data-table tbody tr {
+  --pos-buying: var(--semantic-warning-text);
+  --pos-selling: color-mix(in srgb, var(--semantic-warning-text) 65%, var(--semantic-error-text));
+  --pos-failed: var(--semantic-error-text);
+}
+
+.pos-state-caption.pos-state-buying {
+  color: var(--pos-buying);
+}
+
+.pos-state-caption.pos-state-selling,
+.pos-state-caption.pos-state-closing {
+  color: var(--pos-selling);
+}
+
+.pos-state-caption.pos-state-failed {
+  color: var(--pos-failed);
+}
+
+/* Tiny spinner used inside the state caption, drawn in the caption's colour */
+.pos-state-spinner {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  border: 2px solid color-mix(in srgb, currentcolor 25%, transparent);
+  border-top-color: currentcolor;
+  border-radius: var(--radius-full);
+  animation: spin 0.7s linear infinite;
+}
+
+/* In-flight buy */
+.data-table tbody tr.pos-row-buying {
+  --dt-row-wash: color-mix(in srgb, var(--pos-buying) 10%, transparent);
+}
+
+/* In-flight sell or close */
+.data-table tbody tr:is(.pos-row-selling, .pos-row-closing) {
+  --dt-row-wash: color-mix(in srgb, var(--pos-selling) 10%, transparent);
+}
+
+/* Failed buy */
+.data-table tbody tr.pos-row-failed {
+  --dt-row-wash: color-mix(in srgb, var(--pos-failed) 11%, transparent);
+}
+
+/* Pending (synthetic) rows are non-interactive placeholders */
+.pos-row-buying,
+.pos-row-failed {
+  cursor: default;
+}
+
+.row-actions-busy {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* A position that closed moments ago lands on the Closed list under a green wash that
+   fades to the row's own surface. A row arriving while the list is on screen gets the
+   same wash from the table's arrival motion. */
+.data-table tbody tr.pos-row-just-closed {
+  --dt-row-arrival: color-mix(in srgb, var(--success-color) 20%, transparent);
+
+  animation: pos-arrive 1.6s ease-out;
+}
+
+@keyframes pos-arrive {
+  from {
+    --dt-row-wash: var(--dt-row-arrival);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pos-state-spinner,
+  .data-table tbody tr.pos-row-just-closed {
+    animation: none;
+  }
+}

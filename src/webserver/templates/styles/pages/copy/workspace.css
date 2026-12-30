@@ -1,0 +1,386 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* Copy Trading task sheet and compare view contents: header, tabs, notices, metrics,
+   tables and the activity list, inside the shared sheet (styles/ui/sheet.css). */
+
+.copy-ws-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+}
+
+.copy-ws-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.copy-ws-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-sm);
+}
+
+.copy-ws-title h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  overflow-wrap: anywhere;
+}
+
+.copy-ws-address {
+  font-size: var(--font-size-sm);
+}
+
+.copy-ws-state {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.copy-ws-state[data-state="running"] {
+  color: var(--semantic-success-text);
+}
+
+.copy-ws-state[data-state="paused"] {
+  color: var(--semantic-warning-text);
+}
+
+.copy-ws-state[data-state="blocked"] {
+  color: var(--semantic-error-text);
+}
+
+.copy-ws-watch-status {
+  max-width: 72ch;
+  font-size: var(--font-size-xs);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.copy-ws-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+}
+
+/* The tab row's edge fade runs on in the workspace card's surface. */
+.copy-ws-tab-strip {
+  --tab-scroll-bg: var(--bg-card);
+}
+
+/* The task notices (ui/notice.js) under the tab row, so the tabs stay at the top of the
+   sheet whatever a notice holds. */
+.copy-ws-notices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.copy-ws-notices[hidden] {
+  display: none;
+}
+
+.copy-ws-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  min-width: 0;
+  container: copy-sheet / inline-size;
+}
+
+/* A stat row in the sheet takes a column count that divides its cell count, so the
+   hairline colour never shows in an empty track: two columns by default, three for
+   three cells, and on a wide sheet four for four cells and three for six. */
+.copy-ws-panel .metric-grid[data-surface="sheet"] {
+  --metric-grid-template: repeat(2, minmax(0, 1fr));
+}
+
+.copy-ws-panel .metric-grid[data-surface="sheet"]:has(> .metric-card:nth-child(3):last-child) {
+  --metric-grid-template: repeat(3, minmax(0, 1fr));
+}
+
+@container copy-sheet (width >= 640px) {
+  .copy-ws-panel .metric-grid[data-surface="sheet"]:has(> .metric-card:nth-child(4):last-child) {
+    --metric-grid-template: repeat(4, minmax(0, 1fr));
+  }
+
+  .copy-ws-panel .metric-grid[data-surface="sheet"]:has(> .metric-card:nth-child(6):last-child) {
+    --metric-grid-template: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.copy-dialog h4 {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+}
+
+/* Two sections of a dialog side by side: the wallet profile, and the arm gate's readiness
+   beside its exposure, which keeps the gate unscrolled at a laptop height. */
+.copy-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--spacing-md);
+}
+
+.copy-split > section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  min-width: 0;
+}
+
+.copy-readiness-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.copy-defs {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.copy-def {
+  display: grid;
+  grid-template-columns: minmax(110px, 40%) minmax(0, 1fr);
+  gap: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+}
+
+.copy-def dt {
+  color: var(--text-muted);
+}
+
+.copy-def dd {
+  margin: 0;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.copy-def-note {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.copy-table-wrap {
+  overflow-x: auto;
+  min-width: 0;
+}
+
+/* Every column keeps its header on one line, so a narrow panel scrolls the table
+   instead of cutting the last header. */
+.copy-table {
+  min-width: max-content;
+}
+
+.copy-table,
+.copy-rules {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.copy-table th,
+.copy-rules thead th {
+  position: relative;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-bottom: 1px solid var(--border-color);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: start;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.copy-table td,
+.copy-rules td {
+  padding: var(--spacing-sm);
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: middle;
+}
+
+.copy-table .num {
+  font-family: var(--font-data);
+  text-align: end;
+  white-space: nowrap;
+}
+
+.copy-cell-stack span,
+.copy-cell-stack small {
+  display: block;
+}
+
+.copy-cell-stack small {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.copy-row-actions {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.copy-row-actions .btn + .btn {
+  margin-inline-start: var(--spacing-xs);
+}
+
+/* One exit rule per line, each kept whole: a wrapping rule squeezed the column to a
+   word per line, so the column takes its longest rule and the table scrolls instead. */
+.copy-exit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+
+.copy-rules-group th {
+  padding: var(--spacing-md) var(--spacing-sm) var(--spacing-xs);
+  font-size: var(--font-size-sm);
+  text-align: start;
+  color: var(--text-primary);
+}
+
+.copy-rules tr.is-inactive td {
+  color: var(--text-muted);
+}
+
+.copy-rules-source {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.copy-events {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.copy-event,
+.copy-event-group summary {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm) 0;
+}
+
+.copy-event {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.copy-event time {
+  font-family: var(--font-data);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.copy-event-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* The headline meets the token chip's symbol line, not the middle of the chip. */
+.copy-event-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: first baseline;
+  gap: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+}
+
+.copy-event-detail {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.copy-event-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.copy-event.is-fill strong {
+  color: var(--success-color);
+}
+
+.copy-event.is-error strong {
+  color: var(--error-color);
+}
+
+.copy-event.is-skip > .copy-event-main strong,
+.copy-event-group summary strong {
+  color: var(--text-secondary);
+}
+
+.copy-event-group {
+  display: block;
+}
+
+.copy-event-group summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.copy-event-group summary::-webkit-details-marker {
+  display: none;
+}
+
+.copy-event-group details[open] > .copy-events {
+  margin-block: 0 var(--spacing-sm);
+  margin-inline: 156px 0;
+  border-inline-start: 1px solid var(--border-color);
+  padding-inline-start: var(--spacing-md);
+}
+
+.copy-activity-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--spacing-xs);
+  width: 280px;
+  max-width: 100%;
+}
+
+.copy-more,
+.copy-end {
+  text-align: center;
+}
+
+@media (width <= 900px) {
+  .copy-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .copy-event,
+  .copy-event-group summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .copy-event-group details[open] > .copy-events {
+    margin-inline-start: 0;
+  }
+}

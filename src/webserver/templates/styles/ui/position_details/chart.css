@@ -1,0 +1,145 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* =============================================================================
+   POSITION DETAILS — chart section
+   The shared chart shell (styles/ui/chart_shell.css) draws the toolbar, segments and
+   loading overlay; this file only sizes the section and adds the marker key.
+   ============================================================================= */
+
+/* The chart pane. Its height is the mode (panes.js sets `data-split` and, for balanced and
+   custom, `--pdd-chart-share`); it may shrink so the activity header strip always fits. */
+.position-details-dialog .pdd-chart-section {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  height: calc((100% - var(--pdd-activity-head)) * var(--pdd-chart-share));
+  min-height: var(--pdd-chart-strip);
+  border-bottom: 1px solid var(--border-color);
+  transition: height 0.18s ease;
+}
+
+.position-details-dialog .pdd-main[data-split="chart"] .pdd-chart-section {
+  height: 100%;
+}
+
+/* A token with no candles gets a short notice, not a pane-high empty frame. */
+.position-details-dialog .pdd-main .pdd-chart-section.is-empty {
+  height: 200px;
+}
+
+/* The glance strip: canvas only, and a click on it brings the chart back. */
+.position-details-dialog .pdd-main[data-split="activity"] .pdd-chart-section {
+  height: var(--pdd-chart-strip);
+  cursor: pointer;
+}
+
+.position-details-dialog .pdd-main[data-split="activity"] .pdd-chart-header,
+.position-details-dialog .pdd-main[data-split="activity"] .pdd-chart-legend {
+  display: none;
+}
+
+.position-details-dialog .pdd-main.is-resizing .pdd-chart-section {
+  transition: none;
+}
+
+/* Confirmed empty is a notice, not a load: no spinner, no O/H/L/C, no key for absent marks,
+   and nothing to expand or resize. */
+.position-details-dialog .pdd-chart-section.is-empty .chart-loading-spinner,
+.position-details-dialog .pdd-chart-section.is-empty .chart-ohlcv-display,
+.position-details-dialog .pdd-chart-section.is-empty .pdd-chart-legend,
+.position-details-dialog .pdd-chart-section.is-empty .pdd-pane-group,
+.position-details-dialog .pdd-main:has(.pdd-chart-section.is-empty) .pdd-split-handle {
+  display: none;
+}
+
+/* The EMA switch and the Fit action, side by side between the two choice tracks. */
+.position-details-dialog .pdd-chart-overlays {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.position-details-dialog .pdd-chart-container {
+  flex: 1;
+  min-height: 0;
+}
+
+.position-details-dialog .pdd-chart-header {
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 7px var(--pdd-gutter);
+}
+
+.position-details-dialog .pdd-chart-controls {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.position-details-dialog .pdd-chart-canvas {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Marker key — a real row under the canvas; floated over the chart it hid the leftmost
+   time-axis labels. */
+.position-details-dialog .pdd-chart-legend {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 28px;
+  padding: 4px var(--pdd-gutter);
+  border-top: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.66rem;
+}
+
+.position-details-dialog .pdd-legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+
+.position-details-dialog .pdd-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.position-details-dialog .pdd-legend-item::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--pdd-legend-color);
+}
+
+.position-details-dialog .pdd-legend-item.is-line::before {
+  width: 12px;
+  height: 0;
+  border-top: 2px dashed var(--pdd-legend-color);
+  border-radius: 0;
+  background: none;
+}
+
+/* Events outside the loaded candle window are counted here rather than clamped onto an
+   edge bar, which would claim they happened in a candle they did not. */
+.position-details-dialog .pdd-legend-note {
+  margin-inline-start: auto;
+  color: var(--text-muted);
+}
+
+.position-details-dialog .pdd-legend-note:empty {
+  display: none;
+}
+
+@media (width <= 640px) {
+  .position-details-dialog .pdd-chart-header .chart-ohlcv-display,
+  .position-details-dialog .pdd-legend-note {
+    display: none;
+  }
+}

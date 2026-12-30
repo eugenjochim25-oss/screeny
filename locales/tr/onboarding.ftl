@@ -1,0 +1,72 @@
+onboarding-welcome-title = { -brand } uygulamasına hoş geldiniz
+onboarding-welcome-description = Önce yerel çalışan Solana işlem yardımcınız — yerel hız için Rust ile geliştirildi. Tokenları keşfedin, piyasaları analiz edin ve işlemleri kendi makinenizden yönetin.
+onboarding-welcome-free-title = Ücretsiz ve kaynak kodu açık
+onboarding-welcome-free-description = Abonelik veya ödeme duvarı yok. { -github }'da yayınlanan kodu inceleyebilirsiniz.
+onboarding-welcome-custody-title = Öz saklama
+onboarding-welcome-custody-description = Özel anahtarlar depolamada şifrelenir ve hiçbir yere iletilmez.
+onboarding-welcome-engine-title = Her zaman açık motor
+onboarding-welcome-engine-description = Sağlık kontrolleri ve düzgün yaşam döngüsü kontrolüyle yönetilen hizmetler.
+onboarding-welcome-realtime-title = Gerçek zamanlı zincir üstü veri
+onboarding-welcome-realtime-description = Kendi RPC'nizle fiyatlar doğrudan havuz rezervlerinden gelir — gecikmeli API anlık görüntülerinden değil.
+
+onboarding-discover-title = Keşfet ve filtrele
+onboarding-discover-description = Yeni Solana çiftleri için üç veri kaynağını tarayın, 12'den fazla DEX havuz türünü zincir üstünde çözün, ardından her tokenı yapılandırılabilir kalite ve güvenlik kurallarından geçirin.
+onboarding-discover-dex-title = Çoklu DEX keşfi
+onboarding-discover-dex-description = Yeni { -sol } çiftleri için { -dexscreener }, { -geckoterminal } ve Raydium akışları.
+onboarding-discover-scanner-title = Akıllı token tarayıcı
+onboarding-discover-scanner-description = Likidite, hacim, token yaşı, holder dağılımı ve { -rugcheck } kuralları.
+onboarding-discover-intelligence-title = Token istihbaratı
+onboarding-discover-intelligence-description = Piyasa, güvenlik ve kara liste verileri tek bir görünümde.
+onboarding-discover-price-action-title = Fiyat hareketi takibi
+onboarding-discover-price-action-description = Boşluk algılama ve momentum sinyalleriyle yedi zaman diliminde mum verisi.
+
+onboarding-trade-title = Akıllı işlem
+onboarding-trade-description = Altı kademeli çıkış öncelik sistemiyle otomatik işlem. Pozisyonlara DCA yapın, iz süren stop belirleyin, strateji ağaçları oluşturun — ya da tek tıkla manuel işlem yapın.
+onboarding-trade-auto-title = Otomatik işlem
+onboarding-trade-auto-description = Giriş/çıkış değerlendiricileri, DCA turları, kısmi çıkışlar ve iz süren zarar durdur.
+onboarding-trade-strategy-title = Strateji motoru
+onboarding-trade-strategy-description = Fiyat, hacim ve zamana dayalı sinyalleri birleştiren koşul ağaçları.
+onboarding-trade-copy-title = Kopya işlem
+onboarding-trade-copy-description = Takip ettiğiniz cüzdanların işlemlerini yansıtın (kendi RPC'nizi gerektirir). Her görevi gerçek { -sol } harcamadan önce sanal modda test edin.
+onboarding-trade-safety-title = Güvenlik kontrolleri
+onboarding-trade-safety-description = Acil durdurma, dönemlik zarar limitleri ve bağımsız izleyici anahtarları.
+
+onboarding-connect-title = Bağlantıda kalın
+onboarding-connect-description = Portföyünüzü her yerden izleyin. Dokuz LLM sağlayıcısıyla desteklenen bir Asistan, satır içi işlem özellikli { -telegram } uyarıları ve aranabilir bir olay günlüğü.
+onboarding-connect-assistant-title = Asistan
+onboarding-connect-assistant-description = İşlemler, yapılandırma ve portföy için araç çağırmalı sohbet tabanlı analiz.
+onboarding-connect-telegram-title = { -telegram } entegrasyonu
+onboarding-connect-telegram-description = Telefonunuzdan bildirimler, satır içi komutlar ve 2FA korumalı oturumlar.
+onboarding-connect-wallets-title = Çoklu cüzdan takibi
+onboarding-connect-wallets-description = Tüm Solana cüzdanlarınız ve token varlıklarınız tek bir panelde.
+onboarding-connect-events-title = Canlı olay akışı
+onboarding-connect-events-description = Her işlem, takas ve sistem olayı kategori ve önem derecesiyle kaydedilir.
+
+onboarding-data-title = { -brand } Data
+onboarding-data-description = Ücretsiz bir { -brand } hesabı grafikleri ve token kontrollerini hızlandırır. Kendi RPC'nizle { -brand } hesap olmadan da çalışır.
+onboarding-data-candles-title = Grafikler hızlı yüklenir
+onboarding-data-candles-description = Yıllarca geriye giden, yedi zaman diliminde fiyat geçmişi.
+onboarding-data-pools-title = Token kontrolleri hazır
+onboarding-data-pools-description = Çoğu token için havuzlar ve güvenlik raporları, beklemeden.
+onboarding-data-signin-title = Hesap gerekli
+onboarding-data-signin-description = Hesap olmadan bu veri kullanılamaz ve herkese açık sağlayıcılar kullanılır.
+onboarding-data-reading-title = Neleri görürüz
+onboarding-data-reading-description = Sorguladığınız tokenları ve { -brand } üzerinden gönderdiğiniz swapları. { -brand } hizmetinde ayrıca işlem cüzdanınızın bakiyelerini ve geçmişini. Anahtarınızı asla.
+
+onboarding-privacy-title = Anahtarlarınız, verileriniz
+onboarding-privacy-description = Yapılandırmanız, anahtarlarınız ve işlem geçmişiniz bu makinede kalır. Sonraki adımda, kimlik bilgisi olmadan keşif için "Paneli keşfet" seçeneğini seçin veya bir cüzdan oluşturup içe aktarın ve işlem yapmaya başlamak için kendi RPC'niz ya da { -brand } hizmetiyle bağlayın.
+onboarding-privacy-local-title = Önce yerel mimari
+onboarding-privacy-local-description = Yapılandırma, analitik ve veritabanları masaüstünüzde saklanır.
+onboarding-privacy-wallet-title = Şifreli cüzdan
+onboarding-privacy-wallet-description = Özel anahtarınız depolamada şifrelenir ve hiçbir yere iletilmez.
+onboarding-privacy-security-title = Panel güvenliği
+onboarding-privacy-security-description = Parola kilidi, TOTP iki adımlı doğrulama ve oturum zaman aşımı koruması.
+onboarding-privacy-config-title = Esnek yapılandırma
+onboarding-privacy-config-description = Ayarların çoğu kurulumdan sonra panelden değiştirilebilir.
+
+onboarding-setup-shortcut =
+    .aria-label = Doğrudan kuruluma gidin veya Keşif Modu'nu seçin
+onboarding-setup-shortcut-label = Kuruluma git
+onboarding-progress-dot =
+    .aria-label = Slayt { $number } sayfasına git
+onboarding-action-continue-to-setup = Kuruluma devam et

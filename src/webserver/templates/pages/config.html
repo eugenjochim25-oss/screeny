@@ -1,0 +1,55 @@
+<!-- Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+     SPDX-License-Identifier: BUSL-1.1
+
+     System configuration page - searchable section sidebar, export/import/reset actions and the main pane rendering configuration categories. -->
+
+<div class="config-page">
+  <aside class="config-sidebar">
+    <div class="config-sidebar-header">
+      <div class="config-search">
+        <input
+          id="configSearchInput"
+          type="search"
+          data-l10n-id="system-config-search"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+    </div>
+    <div class="config-sidebar-body" id="configSectionsList"></div>
+    <div class="config-sidebar-footer">
+      <div class="config-sidebar-footer-row">
+        <button
+          id="configExportButton"
+          class="config-action-btn"
+          type="button"
+          data-l10n-id="system-config-export-title"
+        >
+          <i class="icon-download"></i>
+          <span data-l10n-id="common-action-export"></span>
+        </button>
+        <button
+          id="configImportButton"
+          class="config-action-btn"
+          type="button"
+          data-l10n-id="system-config-import-title"
+        >
+          <i class="icon-upload"></i>
+          <span data-l10n-id="common-action-import"></span>
+        </button>
+      </div>
+      <button id="configResetButton" class="config-action-btn danger" type="button">
+        <i class="icon-bomb"></i>
+        <span data-l10n-id="system-config-reset-defaults"></span>
+      </button>
+    </div>
+  </aside>
+  <section class="config-main">
+    <div class="config-main-header" id="configMainHeader"></div>
+    <div class="config-main-toolbar" id="configMainToolbar"></div>
+    <div class="config-main-body">
+      <div class="config-state" id="configStateMessage" hidden></div>
+      <div class="config-categories" id="configCategories"></div>
+    </div>
+  </section>
+</div>

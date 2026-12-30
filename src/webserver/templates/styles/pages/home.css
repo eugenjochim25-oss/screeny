@@ -1,0 +1,915 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* Home — one continuous, fixed portfolio workspace. */
+.home-dashboard {
+  --home-padding: 1rem;
+  --label-size: 0.625rem;
+  --value-size: 0.875rem;
+  --row-padding: 0.5rem 0;
+
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg-primary);
+}
+
+/* Update notice (ui/notice.js): its own row above the overview. Rows are placed
+   explicitly so the hidden region leaves an empty auto row instead of shifting the
+   others. */
+.home-update-region {
+  grid-row: 1;
+  min-width: 0;
+  padding: 0.75rem 1.25rem 0;
+}
+
+.home-update-progress {
+  width: min(12rem, 100%);
+  height: 4px;
+  overflow: hidden;
+  background: var(--border-color);
+  border-radius: 2px;
+}
+
+.home-update-progress-fill {
+  width: 0;
+  height: 100%;
+  background: var(--primary-color);
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+
+/* Portfolio overview */
+.portfolio-overview {
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: minmax(20rem, 0.9fr) minmax(0, 1.7fr);
+  min-width: 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.portfolio-headline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: 0.85rem 1.25rem;
+}
+
+/* The balance keeps its width; the trend beside it gives way first, so a narrow
+   overview never draws the trend over the figures. */
+.portfolio-primary {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  max-width: 100%;
+}
+
+/* The title and the wallet it describes share one line. */
+.hero-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.wallet-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.wallet-identity[hidden],
+.wallet-qr-popover[hidden],
+.wallet-qr-visual img[hidden],
+.wallet-qr-visual span[hidden] {
+  display: none;
+}
+
+.wallet-address {
+  --ti-address-size: 0.68rem;
+
+  display: flex;
+  min-width: 0;
+}
+
+.wallet-address .ti-address-value {
+  color: var(--text-secondary);
+}
+
+.wallet-identity-actions {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.12rem;
+  flex: 0 0 auto;
+}
+
+.wallet-identity-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  padding: 0;
+  border: 0;
+  color: var(--text-muted);
+  background: transparent;
+  font-size: 0.7rem;
+  cursor: pointer;
+  opacity: 0.75;
+  transition:
+    color var(--transition-fast),
+    opacity var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.wallet-identity-action:hover,
+.wallet-identity-action.active {
+  color: var(--primary);
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+.wallet-identity-action:active {
+  transform: translateY(0) scale(0.92);
+}
+
+.wallet-qr-popover {
+  position: absolute;
+  top: calc(100% + 0.55rem);
+  inset-inline-start: 0;
+  z-index: var(--z-popover);
+  width: 18rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-floating-md);
+  opacity: 0;
+  transform: translateY(-0.25rem);
+  transition:
+    opacity var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.wallet-qr-popover.open {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.wallet-qr-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.65rem;
+}
+
+.wallet-qr-header > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.wallet-qr-header strong {
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.wallet-qr-header span {
+  color: var(--text-tertiary);
+  font-size: 0.64rem;
+}
+
+.wallet-qr-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 12.5rem;
+  color: var(--text-tertiary);
+  font-size: 0.68rem;
+}
+
+.wallet-qr-visual img {
+  display: block;
+  width: 12.5rem;
+  height: 12.5rem;
+}
+
+/* The full address on one line under the code; 18rem holds it above the floor. */
+.wallet-qr-address {
+  --ti-address-size: 0.62rem;
+
+  display: flex;
+  justify-content: center;
+  margin-top: 0.65rem;
+}
+
+.wallet-qr-address .ti-address-value {
+  color: var(--text-secondary);
+}
+
+.hero-label {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.hero-balance {
+  color: var(--text-primary);
+  font-family: var(--font-data);
+  font-size: clamp(1.8rem, 2.7vw, 2.45rem);
+  font-weight: 700;
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.hero-unit {
+  margin-inline-start: 0.35em;
+  color: var(--text-tertiary);
+  font-size: 0.46em;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.hero-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+  font-family: var(--font-data);
+  font-size: 0.72rem;
+  font-feature-settings: "tnum" 1;
+}
+
+/* The day's change and its label wrap as one unit, never apart. When the USD value
+   precedes it, a middle dot separates the two. */
+.hero-change-group {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.hero-usd:not([hidden]) + .hero-change-group::before {
+  content: "";
+  align-self: center;
+  width: 0.2rem;
+  height: 0.2rem;
+  margin-inline-end: 0.1rem;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+/* An unknown change explains itself on hover and on keyboard focus (core/tooltip.js). */
+.hero-change[data-tooltip] {
+  cursor: help;
+  text-decoration: underline dotted var(--text-muted);
+  text-underline-offset: 0.2em;
+}
+
+.hero-change {
+  font-weight: 700;
+}
+
+.hero-change.profit,
+.hero-change-value.profit,
+.change-percent.profit {
+  color: var(--badge-online);
+}
+
+.hero-change.loss,
+.hero-change-value.loss,
+.change-percent.loss {
+  color: var(--badge-error);
+}
+
+.hero-change.flat,
+.hero-change-value.flat,
+.change-percent.flat {
+  color: var(--text-secondary);
+}
+
+.hero-change-label {
+  color: var(--text-muted);
+}
+
+/* The trend takes the room the balance leaves, down to `min-width`; below that the
+   page marks it `no-room` (mountSparkRoom in scripts/pages/home.js) and it is not
+   drawn, rather than squeezed into a sliver. Its range label goes with it. */
+.hero-trend {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.hero-trend:has(> .hero-spark.no-room, > .hero-spark.empty) .hero-trend-range {
+  display: none;
+}
+
+.hero-trend-range {
+  color: var(--text-muted);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* A bare line in the tone of the day change, over a fill that fades to nothing:
+   no tile or frame behind it. */
+.hero-spark {
+  width: 8.25rem;
+  min-width: 4.5rem;
+  height: 2.5rem;
+  overflow: visible;
+  color: var(--text-tertiary);
+}
+
+.hero-spark.profit {
+  color: var(--badge-online);
+}
+
+.hero-spark.loss {
+  color: var(--badge-error);
+}
+
+.hero-spark.no-room {
+  display: none;
+}
+
+.hero-spark.empty {
+  visibility: hidden;
+}
+
+.hero-spark-line {
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+  vector-effect: non-scaling-stroke;
+}
+
+.hero-spark-area {
+  fill: url("#heroSparkFade");
+}
+
+.hero-spark-fade-top {
+  stop-color: currentcolor;
+  stop-opacity: 0.12;
+}
+
+.hero-spark-fade-bottom {
+  stop-color: currentcolor;
+  stop-opacity: 0;
+}
+
+.portfolio-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  min-width: 0;
+  border-inline-start: 1px solid var(--border-color);
+}
+
+/* Label, value and note sit on three shared rows, so the four values keep one
+   baseline whether or not a stat carries a note. */
+.portfolio-stat {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-content: center;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+}
+
+.portfolio-stat + .portfolio-stat {
+  border-inline-start: 1px solid var(--border-color);
+}
+
+.hero-stat-label,
+.position-label,
+.pipeline-metric span {
+  color: var(--text-tertiary);
+  font-size: var(--label-size);
+  font-weight: 600;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hero-stat-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-stat-value {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-family: var(--font-data);
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hero-stat-value.profit,
+.position-value.profit,
+.position-value .profit,
+.pipeline-metric strong.success {
+  color: var(--badge-online);
+}
+
+.hero-stat-value.loss,
+.position-value.loss,
+.position-value .loss {
+  color: var(--badge-error);
+}
+
+.hero-stat-value .hero-unit {
+  margin-inline-start: 0.3em;
+  font-size: 0.62em;
+}
+
+/* Always occupies its line, empty or not, so the strip keeps one height. */
+.hero-stat-sub {
+  min-height: 1lh;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 0.66rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Fixed workspace: two rows of two halves. The calendar sits beside the Auto Trader
+   and Copy Trading cards, the position exposure beside the market pipeline. The first
+   row takes the height the second leaves, never less than its content; below that the
+   workspace scrolls. */
+.home-workspace {
+  grid-row: 3;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(min-content, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden auto;
+}
+
+/* The grid grows with the room its row has, and the month summary follows it
+   directly. */
+.calendar-workspace {
+  container: calendar / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.75rem 1rem;
+  overflow: hidden auto;
+  border-inline-end: 1px solid var(--border-color);
+}
+
+/* One fixed height for every section header, so the calendar's and the right
+   column's titles share a line whatever controls sit beside them. */
+.workspace-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-width: 0;
+  height: 1.75rem;
+  margin-bottom: 0.55rem;
+}
+
+.workspace-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.workspace-header h2 i {
+  color: var(--primary);
+  font-size: 0.82rem;
+}
+
+/* The status cards stack at their content's height. */
+.home-status {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.status-section + .status-section {
+  border-top: 1px solid var(--border-color);
+}
+
+/* A card's state beside its title, in words, so it never rests on colour alone. */
+.status-state {
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-section[data-state="running"] .status-state {
+  color: var(--semantic-success-text);
+}
+
+.status-section[data-state="unavailable"] .status-state {
+  color: var(--text-tertiary);
+}
+
+/* In place of the figures while the feature needs setup: why, and the setup action. */
+.status-setup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.status-setup[hidden] {
+  display: none;
+}
+
+.status-note {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 0.75rem;
+}
+
+/* The second row: exposure and pipeline side by side under the first row's halves. */
+.home-operations {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.exposure-section {
+  border-inline-end: 1px solid var(--border-color);
+}
+
+.operations-section {
+  min-width: 0;
+  padding: 0.75rem 1rem;
+}
+
+.section-count {
+  color: var(--text-secondary);
+  font-family: var(--font-data);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.exposure-empty {
+  margin: 0;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border-color);
+  color: var(--text-tertiary);
+  font-size: 0.75rem;
+}
+
+.exposure-empty[hidden],
+.home-ledger[hidden],
+.home-ledger-row[hidden] {
+  display: none;
+}
+
+/* Each row draws the line above it, the first one the rule under the title, so the
+   last visible row draws none above the next section's rule. Hidden rows can be the
+   last children, which rules out a last-child selector. */
+.home-ledger {
+  display: flex;
+  flex-direction: column;
+}
+
+.home-ledger-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0;
+  border-top: 1px solid var(--border-color-muted, var(--border-color));
+}
+
+.home-ledger-row:first-child {
+  border-top-color: var(--border-color);
+}
+
+.position-value {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-family: var(--font-data);
+  font-size: var(--value-size);
+  font-weight: 700;
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.exposure-percent {
+  margin-inline-start: 0.35em;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+/* A position's symbol opens its details, and a status card links to its page: text
+   links, no button chrome. */
+.exposure-position,
+.status-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--border-color);
+  text-underline-offset: 0.2em;
+  transition:
+    color var(--transition-fast),
+    text-decoration-color var(--transition-fast);
+}
+
+.exposure-position:hover,
+.status-link:hover {
+  color: var(--primary);
+  text-decoration-color: currentcolor;
+}
+
+.status-link {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* The funnel's steps narrow in order: tracked, monitored, passed. */
+.pipeline-funnel {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border-color);
+}
+
+.pipeline-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.25rem;
+  border-bottom: 1px solid var(--border-color-muted, var(--border-color));
+}
+
+.pipeline-step strong {
+  font-size: var(--value-size);
+}
+
+/* The other counts: rejected and blacklisted monitored tokens, live pool prices,
+   tokens with candles. */
+.pipeline-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pipeline-grid .pipeline-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.6rem 0;
+}
+
+.pipeline-grid .pipeline-metric:nth-child(even) {
+  padding-inline-start: 1rem;
+  border-inline-start: 1px solid var(--border-color);
+}
+
+.pipeline-grid .pipeline-metric:nth-child(n + 3) {
+  border-top: 1px solid var(--border-color);
+}
+
+.pipeline-metric span {
+  overflow: hidden;
+}
+
+.pipeline-metric strong {
+  color: var(--text-primary);
+  font-family: var(--font-data);
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-feature-settings: "tnum" 1;
+  line-height: 1;
+}
+
+/* Loading state */
+.home-dashboard.loading {
+  position: relative;
+}
+
+.home-dashboard.loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    var(--to-inline-end),
+    transparent,
+    color-mix(in srgb, var(--text-primary) 3%, transparent),
+    transparent
+  );
+  animation: shimmer 1.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.loading .hero-balance,
+.loading .hero-usd,
+.loading .hero-change,
+.loading .hero-stat-value,
+.loading .position-value,
+.loading .pipeline-metric strong,
+.loading .status-state,
+.loading .cell-pnl {
+  display: inline-block;
+  min-width: 3ch;
+  color: transparent;
+  background: var(--bg-card-hover);
+  border-radius: var(--radius-sm);
+}
+
+.loading .hero-unit,
+.loading .hero-stat-sub,
+.loading .hero-change-value,
+.loading .change-percent {
+  color: transparent;
+  background: none;
+}
+
+.loading .hero-spark {
+  visibility: hidden;
+}
+
+.home-dashboard.loaded {
+  --fade-from: 0.85;
+  --fade-rise: 0;
+
+  animation: fadeIn 0.2s ease;
+}
+
+/* The hero stacks: the balance and its trend on one row, the four figures under it. */
+@media (width <= 1100px) {
+  .portfolio-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .portfolio-stats {
+    border-top: 1px solid var(--border-color);
+    border-inline-start: 0;
+  }
+
+  .portfolio-headline {
+    padding-inline: 1rem;
+  }
+}
+
+/* Below a two-column workspace the page scrolls as one column: hero, figures,
+   calendar, the status cards, exposure, then the pipeline. Every block takes its
+   natural height:
+   the page is a flex item of the scrolling container, and a shrinkable item with a
+   zero minimum height squeezed the workspace rows until the sections overlapped. */
+@media (width <= 900px) {
+  .home-dashboard {
+    flex: none;
+    grid-template-rows: auto auto auto;
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+
+  .home-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .calendar-workspace {
+    min-height: auto;
+    overflow: visible;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .home-operations {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .exposure-section {
+    border-inline-end: 0;
+  }
+
+  .pipeline-section {
+    border-top: 1px solid var(--border-color);
+  }
+
+  /* With no open position the exposure card is its title and one line of text; the
+     pipeline's rule under that text would box it in. */
+  .exposure-section:has(> .exposure-empty:not([hidden])) + .pipeline-section {
+    border-top: 0;
+  }
+}
+
+@media (width <= 640px) {
+  .portfolio-headline {
+    padding: 0.75rem 1rem;
+  }
+
+  .portfolio-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .portfolio-stat:nth-child(odd) {
+    border-inline-start: 0;
+  }
+
+  .portfolio-stat:nth-child(n + 3) {
+    border-top: 1px solid var(--border-color);
+  }
+
+  .calendar-workspace,
+  .operations-section {
+    padding-inline: 0.75rem;
+  }
+}
+
+@media (height <= 760px) {
+  .portfolio-headline,
+  .portfolio-stat {
+    padding-block: 0.7rem;
+  }
+
+  .calendar-workspace,
+  .operations-section {
+    padding-block: 0.55rem;
+  }
+
+  .workspace-header {
+    margin-bottom: 0.35rem;
+  }
+
+  .pipeline-grid .pipeline-metric {
+    gap: 0.15rem;
+    padding-block: 0.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-dashboard.loading::after,
+  .home-dashboard.loaded {
+    animation: none;
+  }
+}

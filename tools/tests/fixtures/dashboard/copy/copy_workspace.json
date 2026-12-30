@@ -1,0 +1,747 @@
+{
+  "id": 1,
+  "chain": "solana",
+  "target_address": "CopyTargetAAA1111111111111111111111111111111",
+  "label": "Momentum desk",
+  "enabled": true,
+  "mode": "paper",
+  "sizing": {
+    "kind": "fixed",
+    "sol": 0.1
+  },
+  "exit_mode": "hybrid",
+  "exit_policy_overrides": {
+    "stop_loss": {
+      "enabled": null,
+      "threshold_pct": 25,
+      "min_hold_seconds": null,
+      "allow_partial": null,
+      "partial_exit_default_pct": null
+    },
+    "trailing": {
+      "enabled": null,
+      "activation_pct": null,
+      "distance_pct": null
+    },
+    "roi": {
+      "enabled": true,
+      "target_profit_pct": 80
+    },
+    "time": {
+      "enabled": null,
+      "loss_threshold_pct": null,
+      "duration_seconds": null
+    }
+  },
+  "max_native_per_trade": 0.2,
+  "max_native_per_token": 0.5,
+  "total_budget_native": 5,
+  "min_target_trade_native": 0.5,
+  "max_target_trade_native": null,
+  "buy_once_per_token": true,
+  "slippage_pct": 2,
+  "created_at": "2026-09-28T09:15:00Z",
+  "updated_at": "2026-10-04T18:02:11Z",
+  "require_filter_pass": null,
+  "pause_reason": null,
+  "paused_at": null,
+  "stats": {
+    "task_id": 1,
+    "decisions": 46,
+    "filled_buys": 14,
+    "target_sells": 6,
+    "policy_exits": 4,
+    "manual_closes": 1,
+    "wins": 7,
+    "losses": 4,
+    "skipped": 21,
+    "submitted": 0,
+    "failed": 0,
+    "open_positions": 3,
+    "closed_positions": 11,
+    "realized_pnl_native": 0.4825,
+    "unrealized_pnl_native": 0.0612,
+    "book": "paper",
+    "unpriced_positions": 0,
+    "arrival_distance": {
+      "samples": 38,
+      "minimum_ms": 420,
+      "median_ms": 1180,
+      "p95_ms": 2950,
+      "maximum_ms": 3870,
+      "average_ms": 1390
+    }
+  },
+  "spent_native": 1.42,
+  "remaining_budget_native": 3.58,
+  "effective_state": "paper",
+  "effective_require_filter_pass": true,
+  "pnl_trend": [0.031, 0.087, 0.052, 0.121, 0.198, 0.176, 0.262, 0.311, 0.287, 0.402, 0.4825],
+  "net_pnl_native": 0.5437,
+  "pause_text": null,
+  "recovery": null,
+  "exit_policy_issue": null,
+  "trader_defaults": {
+    "stop_loss": {
+      "enabled": true,
+      "threshold_pct": 40,
+      "min_hold_seconds": 120,
+      "allow_partial": false,
+      "partial_exit_default_pct": 50
+    },
+    "trailing": {
+      "enabled": true,
+      "activation_pct": 30,
+      "distance_pct": 15
+    },
+    "break_even": {
+      "enabled": false,
+      "trigger_pct": 15,
+      "offset_pct": 1
+    },
+    "roi": {
+      "enabled": false,
+      "target_profit_pct": 100,
+      "levels": [{ "profit_pct": 100, "sell_pct": 100 }]
+    },
+    "time": {
+      "enabled": false,
+      "loss_threshold_pct": -10,
+      "duration_seconds": 86400
+    },
+    "time_stagnation": {
+      "enabled": false,
+      "duration_seconds": 14400,
+      "band_pct": 5
+    }
+  },
+  "effective_policy": {
+    "stop_loss": {
+      "enabled": true,
+      "threshold_pct": 25,
+      "min_hold_seconds": 120,
+      "allow_partial": false,
+      "partial_exit_default_pct": 50
+    },
+    "trailing": {
+      "enabled": true,
+      "activation_pct": 30,
+      "distance_pct": 15
+    },
+    "break_even": {
+      "enabled": false,
+      "trigger_pct": 15,
+      "offset_pct": 1
+    },
+    "roi": {
+      "enabled": true,
+      "target_profit_pct": 80,
+      "levels": [{ "profit_pct": 80, "sell_pct": 100 }]
+    },
+    "time": {
+      "enabled": false,
+      "loss_threshold_pct": -10,
+      "duration_seconds": 86400
+    },
+    "time_stagnation": {
+      "enabled": false,
+      "duration_seconds": 14400,
+      "band_pct": 5
+    }
+  },
+  "live_remaining_budget_native": 5,
+  "policy_manages_exits": true,
+  "exit_rules_running": true,
+  "global_require_filter_pass": true,
+  "paper_holdings": [
+    {
+      "position_id": 1001,
+      "mint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+      "open": true,
+      "cost_basis_native": 0.100105,
+      "invested_native": 0.100105,
+      "realized_proceeds_native": 0,
+      "realized_pnl_native": 0,
+      "entry_price_native": 0.007920952682386453,
+      "mark_price_native": 0.00821,
+      "unrealized_pnl_native": 0.003653,
+      "unrealized_pnl_pct": 3.65,
+      "buys": 1,
+      "sells": 0,
+      "opened_at": "2026-10-06T21:44:12.420Z",
+      "closed_at": null,
+      "held_seconds": 41520,
+      "peak_price_native": 0.00836,
+      "close_pending": false,
+      "exit_watch": {
+        "stop_loss_price_native": 0.005940714511789839,
+        "stop_loss_armed_at": "2026-10-06T21:46:12.420Z",
+        "take_profit_price_native": 0.014257714828295616,
+        "trailing_activation_price_native": 0.01029723848710239,
+        "trailing_armed": false,
+        "trailing_stop_price_native": null,
+        "break_even_activation_price_native": null,
+        "break_even_armed": false,
+        "break_even_floor_price_native": null,
+        "time_rule_from": null,
+        "time_rule_price_native": null,
+        "stagnation_from": null,
+        "stagnation_band_low_price_native": null,
+        "stagnation_band_high_price_native": null
+      }
+    },
+    {
+      "position_id": 1002,
+      "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "open": true,
+      "cost_basis_native": 0.100605,
+      "invested_native": 0.100605,
+      "realized_proceeds_native": 0,
+      "realized_pnl_native": 0,
+      "entry_price_native": 9.664265129682997e-8,
+      "mark_price_native": 1.022e-7,
+      "unrealized_pnl_native": 0.005785,
+      "unrealized_pnl_pct": 5.75,
+      "buys": 1,
+      "sells": 0,
+      "opened_at": "2026-10-06T14:22:18.810Z",
+      "closed_at": null,
+      "held_seconds": 67940,
+      "peak_price_native": 1.318e-7,
+      "close_pending": false,
+      "exit_watch": {
+        "stop_loss_price_native": 7.248198847262248e-8,
+        "stop_loss_armed_at": "2026-10-06T14:24:18.810Z",
+        "take_profit_price_native": 1.7395677233429396e-7,
+        "trailing_activation_price_native": 1.2563544668587898e-7,
+        "trailing_armed": true,
+        "trailing_stop_price_native": 1.1203e-7,
+        "break_even_activation_price_native": null,
+        "break_even_armed": false,
+        "break_even_floor_price_native": null,
+        "time_rule_from": null,
+        "time_rule_price_native": null,
+        "stagnation_from": null,
+        "stagnation_band_low_price_native": null,
+        "stagnation_band_high_price_native": null
+      }
+    },
+    {
+      "position_id": 1003,
+      "mint": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+      "open": true,
+      "cost_basis_native": 0.100605,
+      "invested_native": 0.100605,
+      "realized_proceeds_native": 0,
+      "realized_pnl_native": 0,
+      "entry_price_native": 0.0004162391394290443,
+      "mark_price_native": 0.000398,
+      "unrealized_pnl_native": -0.004408,
+      "unrealized_pnl_pct": -4.38,
+      "buys": 1,
+      "sells": 0,
+      "opened_at": "2026-10-05T09:10:00.000Z",
+      "closed_at": null,
+      "held_seconds": 175680,
+      "peak_price_native": 0.000421,
+      "close_pending": false,
+      "exit_watch": {
+        "stop_loss_price_native": 0.0003121793545717832,
+        "stop_loss_armed_at": "2026-10-05T09:12:00.000Z",
+        "take_profit_price_native": 0.0007492304509722797,
+        "trailing_activation_price_native": 0.0005411108812577577,
+        "trailing_armed": false,
+        "trailing_stop_price_native": null,
+        "break_even_activation_price_native": null,
+        "break_even_armed": false,
+        "break_even_floor_price_native": null,
+        "time_rule_from": null,
+        "time_rule_price_native": null,
+        "stagnation_from": null,
+        "stagnation_band_low_price_native": null,
+        "stagnation_band_high_price_native": null
+      }
+    }
+  ],
+  "archived_paper": {
+    "spent_native": 0.2012,
+    "realized_proceeds_native": 0.1288,
+    "realized_cost_native": 0.1006,
+    "realized_pnl_native": 0.0282,
+    "holdings": [
+      {
+        "mint": "4kArchivedQuoteCCC333333333333333333333333",
+        "token_amount": 0,
+        "remaining_cost_basis_native": 0,
+        "realized_proceeds_native": 0.1288,
+        "realized_cost_native": 0.1006,
+        "realized_pnl_native": 0.0282,
+        "last_recorded_price_native": 0.00031,
+        "last_recorded_price_at": "2026-10-20T10:12:40.000Z",
+        "remaining_pnl_at_last_recorded_price_native": null,
+        "opened_at": "2026-10-19T08:00:00.000Z",
+        "closed_at": "2026-10-20T10:12:40.000Z"
+      }
+    ]
+  },
+  "legacy_paper": {
+    "spent_native": 0.8036,
+    "realized_proceeds_native": 0.5412,
+    "realized_cost_native": 0.4018,
+    "realized_pnl_native": 0.1394,
+    "holdings": [
+      {
+        "mint": "9wLegacyOpenAAA1111111111111111111111111111",
+        "token_amount": 5120.5,
+        "remaining_cost_basis_native": 0.1005,
+        "realized_proceeds_native": 0,
+        "realized_cost_native": 0,
+        "realized_pnl_native": 0,
+        "last_recorded_price_native": 0.0000216,
+        "last_recorded_price_at": "2026-10-04T11:30:15.000Z",
+        "remaining_pnl_at_last_recorded_price_native": 0.0101,
+        "opened_at": "2026-10-03T08:02:44.000Z",
+        "closed_at": null
+      },
+      {
+        "mint": "9wLegacyClosedBBB22222222222222222222222222",
+        "token_amount": 0,
+        "remaining_cost_basis_native": 0,
+        "realized_proceeds_native": 0.5412,
+        "realized_cost_native": 0.4018,
+        "realized_pnl_native": 0.1394,
+        "last_recorded_price_native": 0.00114,
+        "last_recorded_price_at": "2026-10-03T19:48:02.000Z",
+        "remaining_pnl_at_last_recorded_price_native": null,
+        "opened_at": "2026-10-02T14:10:09.000Z",
+        "closed_at": "2026-10-03T19:48:02.000Z"
+      }
+    ]
+  },
+  "paper_execution": {
+    "model": "quote",
+    "landing_delay_ms": 1000,
+    "queue_capacity": 32
+  },
+  "readiness": {
+    "ready": true,
+    "checks": [
+      {
+        "id": "history",
+        "text": {
+          "id": "paper-readiness-history"
+        },
+        "passed": true,
+        "detail": {
+          "id": "paper-readiness-history-met",
+          "args": {
+            "count": {
+              "type": "count",
+              "value": 11
+            },
+            "needed": {
+              "type": "count",
+              "value": 10
+            }
+          }
+        }
+      },
+      {
+        "id": "profit",
+        "text": {
+          "id": "paper-readiness-profit"
+        },
+        "passed": true,
+        "detail": {
+          "id": "paper-readiness-profit-detail",
+          "args": {
+            "count": {
+              "type": "count",
+              "value": 11
+            },
+            "realized": {
+              "type": "text",
+              "value": "+0.4825"
+            },
+            "wins": {
+              "type": "count",
+              "value": 7
+            }
+          }
+        }
+      },
+      {
+        "id": "latency",
+        "text": {
+          "id": "copy-readiness-latency"
+        },
+        "passed": true,
+        "detail": {
+          "id": "copy-readiness-latency-detail",
+          "args": {
+            "limit": {
+              "type": "text",
+              "value": "4.0"
+            },
+            "p95": {
+              "type": "text",
+              "value": "3.0"
+            }
+          }
+        }
+      },
+      {
+        "id": "priced",
+        "text": {
+          "id": "copy-readiness-priced"
+        },
+        "passed": true,
+        "detail": {
+          "id": "copy-readiness-marked-ok"
+        }
+      },
+      {
+        "id": "runtime",
+        "text": {
+          "id": "copy-readiness-runtime"
+        },
+        "passed": true,
+        "detail": {
+          "id": "copy-readiness-runtime-ok"
+        }
+      }
+    ]
+  },
+  "activity": [
+    {
+      "id": 314,
+      "task_id": 1,
+      "kind": "paper_sell_observed",
+      "outcome": {
+        "outcome": "paper_sell_observed",
+        "task_id": 1,
+        "target_address": "CopyTargetAAA1111111111111111111111111111111",
+        "target_signature": "paper-exit-314",
+        "mint": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+        "target_token_amount": 0,
+        "target_sol_amount": 0,
+        "exit_percentage": null,
+        "transaction_signature": null,
+        "error": null,
+        "telemetry": {
+          "target_block_time": 1791344400,
+          "detected_at": "2026-10-07T03:40:09.000Z",
+          "decoded_at": "2026-10-07T03:40:09.040Z",
+          "decided_at": "2026-10-07T03:40:11.590Z",
+          "submitted_at": null,
+          "confirmed_at": null,
+          "target_price_sol": null,
+          "fill_price_sol": 0.00003251,
+          "backfill": false
+        },
+        "paper_fill": {
+          "token_amount": 2416.04,
+          "market_price_sol": 0.000033,
+          "priced_from_pool": false,
+          "fill_price_sol": 0.00003251,
+          "gross_sol": 0.07854,
+          "referral_fee_sol": 0,
+          "network_fee_sol": 0.00006,
+          "priority_fee_sol": 0,
+          "net_proceeds_sol": 0.07848,
+          "model": "quote",
+          "quote": {
+            "router_id": "jupiter",
+            "initial_at": "2026-10-07T03:40:09.220Z",
+            "landing_at": "2026-10-07T03:40:10.310Z",
+            "requested_delay_ms": 1000,
+            "queue_duration_ms": 180,
+            "minimum_output_amount": "77100000",
+            "final_output_amount": "78540000",
+            "input_amount": "2416040000",
+            "token_decimals": 6,
+            "epoch": 1,
+            "network_fee_estimated": true,
+            "platform_fee_included_in_output": true
+          }
+        },
+        "exit_rule": "stop_loss"
+      },
+      "created_at": "2026-10-07T03:40:11.600Z",
+      "earlier_run": false
+    },
+    {
+      "id": 313,
+      "task_id": 1,
+      "kind": "paper_filled",
+      "outcome": {
+        "outcome": "paper_filled",
+        "task_id": 1,
+        "target_address": "CopyTargetAAA1111111111111111111111111111111",
+        "signature": "CopySig313x22222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "mint": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+        "target_size_sol": 1.5,
+        "target_token_amount": 36590,
+        "sized_sol": 0.1,
+        "fill": {
+          "input_sol": 0.1,
+          "market_price_sol": 0.0000412,
+          "priced_from_pool": false,
+          "fill_price_sol": 0.00004139,
+          "token_amount": 2416.04,
+          "referral_fee_sol": 0,
+          "network_fee_sol": 0.00006,
+          "priority_fee_sol": 0,
+          "total_cost_sol": 0.10006,
+          "model": "quote",
+          "quote": {
+            "router_id": "jupiter",
+            "initial_at": "2026-10-07T02:14:07.120Z",
+            "landing_at": "2026-10-07T02:14:08.190Z",
+            "requested_delay_ms": 1000,
+            "queue_duration_ms": 240,
+            "minimum_output_amount": "2380000000",
+            "final_output_amount": "2416040000",
+            "input_amount": "100000000",
+            "token_decimals": 6,
+            "epoch": 1,
+            "network_fee_estimated": true,
+            "platform_fee_included_in_output": true
+          }
+        },
+        "telemetry": {
+          "target_block_time": 1791339240,
+          "detected_at": "2026-10-07T02:14:06.800Z",
+          "decoded_at": "2026-10-07T02:14:06.840Z",
+          "decided_at": "2026-10-07T02:14:08.280Z",
+          "submitted_at": null,
+          "confirmed_at": null,
+          "target_price_sol": 0.0000409,
+          "fill_price_sol": 0.00004139,
+          "backfill": false
+        }
+      },
+      "created_at": "2026-10-07T02:14:08.300Z",
+      "earlier_run": false
+    },
+    {
+      "id": 312,
+      "task_id": 1,
+      "kind": "paper_filled",
+      "outcome": {
+        "outcome": "paper_filled",
+        "task_id": 1,
+        "target_address": "CopyTargetAAA1111111111111111111111111111111",
+        "signature": "CopySig312x22222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "mint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+        "target_size_sol": 1.8,
+        "target_token_amount": 2295.4,
+        "sized_sol": 0.1,
+        "fill": {
+          "input_sol": 0.1,
+          "market_price_sol": 0.00782,
+          "priced_from_pool": true,
+          "fill_price_sol": 0.00791384,
+          "token_amount": 12.638,
+          "referral_fee_sol": 0.0005,
+          "network_fee_sol": 0.000005,
+          "priority_fee_sol": 0.0001,
+          "total_cost_sol": 0.100605
+        },
+        "telemetry": {
+          "target_block_time": 1791323051,
+          "detected_at": "2026-10-06T21:44:12.300Z",
+          "decoded_at": "2026-10-06T21:44:12.340Z",
+          "decided_at": "2026-10-06T21:44:12.395Z",
+          "submitted_at": null,
+          "confirmed_at": null,
+          "target_price_sol": 0.00784,
+          "fill_price_sol": 0.007914,
+          "backfill": false
+        }
+      },
+      "created_at": "2026-10-06T21:44:12.420Z",
+      "earlier_run": false
+    },
+    {
+      "id": 311,
+      "task_id": 1,
+      "kind": "paper_sell_observed",
+      "outcome": {
+        "outcome": "paper_sell_observed",
+        "task_id": 1,
+        "target_address": "CopyTargetAAA1111111111111111111111111111111",
+        "target_signature": "CopySig311x22222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "target_token_amount": 41250000,
+        "target_sol_amount": 2.94,
+        "exit_percentage": null,
+        "transaction_signature": null,
+        "error": null,
+        "telemetry": {
+          "target_block_time": 1791317402,
+          "detected_at": "2026-10-06T20:10:03.900Z",
+          "decoded_at": "2026-10-06T20:10:03.940Z",
+          "decided_at": "2026-10-06T20:10:03.995Z",
+          "submitted_at": null,
+          "confirmed_at": null,
+          "target_price_sol": null,
+          "fill_price_sol": null,
+          "backfill": false
+        },
+        "paper_fill": {
+          "token_amount": 1402000,
+          "market_price_sol": 9.81e-8,
+          "priced_from_pool": true,
+          "fill_price_sol": 9.69e-8,
+          "gross_sol": 0.13585,
+          "referral_fee_sol": 0.000679,
+          "network_fee_sol": 0.000005,
+          "priority_fee_sol": 0.0001,
+          "net_proceeds_sol": 0.135066
+        },
+        "exit_rule": null
+      },
+      "created_at": "2026-10-06T20:10:04.010Z",
+      "earlier_run": false
+    },
+    {
+      "id": 310,
+      "task_id": 1,
+      "kind": "skipped",
+      "outcome": {
+        "outcome": "skipped",
+        "task_id": 1,
+        "signature": "CopySig310x22222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "mint": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+        "reason": {
+          "kind": "target_below_minimum",
+          "minimum_sol": 0.5
+        },
+        "decided_at": "2026-10-06T19:52:40.500Z",
+        "telemetry": {
+          "target_block_time": 1791316359,
+          "detected_at": "2026-10-06T19:52:40.400Z",
+          "decoded_at": "2026-10-06T19:52:40.440Z",
+          "decided_at": "2026-10-06T19:52:40.495Z",
+          "submitted_at": null,
+          "confirmed_at": null,
+          "target_price_sol": null,
+          "fill_price_sol": null,
+          "backfill": false
+        }
+      },
+      "created_at": "2026-10-06T19:52:40.520Z",
+      "earlier_run": false
+    },
+    {
+      "id": 309,
+      "task_id": 1,
+      "kind": "skipped",
+      "outcome": {
+        "outcome": "skipped",
+        "task_id": 1,
+        "signature": "CopySig309x22222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "reason": {
+          "kind": "already_bought"
+        },
+        "decided_at": "2026-10-06T18:31:02.100Z",
+        "telemetry": {
+          "target_block_time": 1791311460,
+          "detected_at": "2026-10-06T18:31:02.000Z",
+          "decoded_at": "2026-10-06T18:31:02.040Z",
+          "decided_at": "2026-10-06T18:31:02.095Z",
+          "submitted_at": null,
+          "confirmed_at": null,
+          "target_price_sol": null,
+          "fill_price_sol": null,
+          "backfill": false
+        }
+      },
+      "created_at": "2026-10-06T18:31:02.130Z",
+      "earlier_run": false
+    },
+    {
+      "id": 308,
+      "task_id": 1,
+      "kind": "paper_sell_observed",
+      "outcome": {
+        "outcome": "paper_sell_observed",
+        "task_id": 1,
+        "target_address": "CopyTargetAAA1111111111111111111111111111111",
+        "target_signature": "paper-exit-308",
+        "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "target_token_amount": 0,
+        "target_sol_amount": 0,
+        "exit_percentage": null,
+        "transaction_signature": null,
+        "error": null,
+        "telemetry": {
+          "target_block_time": 1791302730,
+          "detected_at": "2026-10-06T16:05:30.000Z",
+          "decoded_at": "2026-10-06T16:05:30.040Z",
+          "decided_at": "2026-10-06T16:05:30.095Z",
+          "submitted_at": null,
+          "confirmed_at": null,
+          "target_price_sol": null,
+          "fill_price_sol": null,
+          "backfill": false
+        },
+        "paper_fill": {
+          "token_amount": 41.2,
+          "market_price_sol": 0.003391,
+          "priced_from_pool": true,
+          "fill_price_sol": 0.00335,
+          "gross_sol": 0.13802,
+          "referral_fee_sol": 0.00069,
+          "network_fee_sol": 0.000005,
+          "priority_fee_sol": 0.0001,
+          "net_proceeds_sol": 0.137225
+        },
+        "exit_rule": "take_profit"
+      },
+      "created_at": "2026-10-06T16:05:30.090Z",
+      "earlier_run": false
+    },
+    {
+      "id": 307,
+      "task_id": 1,
+      "kind": "paper_filled",
+      "outcome": {
+        "outcome": "paper_filled",
+        "task_id": 1,
+        "target_address": "CopyTargetAAA1111111111111111111111111111111",
+        "signature": "CopySig307x22222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "target_size_sol": 2.1,
+        "target_token_amount": 22100000,
+        "sized_sol": 0.1,
+        "fill": {
+          "input_sol": 0.1,
+          "market_price_sol": 9.5e-8,
+          "priced_from_pool": true,
+          "fill_price_sol": 9.614e-8,
+          "token_amount": 1041000,
+          "referral_fee_sol": 0.0005,
+          "network_fee_sol": 0.000005,
+          "priority_fee_sol": 0.0001,
+          "total_cost_sol": 0.100605
+        },
+        "telemetry": {
+          "target_block_time": 1791296537,
+          "detected_at": "2026-10-06T14:22:18.700Z",
+          "decoded_at": "2026-10-06T14:22:18.740Z",
+          "decided_at": "2026-10-06T14:22:18.795Z",
+          "submitted_at": null,
+          "confirmed_at": null,
+          "target_price_sol": 9.5e-8,
+          "fill_price_sol": 9.61e-8,
+          "backfill": false
+        }
+      },
+      "created_at": "2026-10-06T14:22:18.810Z",
+      "earlier_run": false
+    }
+  ]
+}

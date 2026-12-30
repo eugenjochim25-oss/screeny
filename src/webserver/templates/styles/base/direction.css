@@ -1,0 +1,65 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* ==================== Directional Icons ====================
+ * Lucide glyphs that point along the inline axis are mirrored under RTL. The
+ * glyph pseudo-element is flipped, not the element, so element-level rotation
+ * and animation on the same icon still compose. Icons that are not mirrored by
+ * design (trend and diagonal arrows, exchange arrows, vertical arrows, media
+ * play) are classified in tools/tests/rtl_icons.test.mjs.
+ */
+[dir="rtl"]
+  :is(
+    .icon-chevron-left,
+    .icon-chevron-right,
+    .icon-chevrons-left,
+    .icon-chevrons-right,
+    .icon-arrow-left,
+    .icon-arrow-right,
+    .icon-log-in,
+    .icon-log-out,
+    .icon-panel-left,
+    .icon-panel-right,
+    .icon-panels-top-left,
+    .icon-undo,
+    .icon-redo,
+    .icon-undo-2,
+    .icon-redo-2,
+    .icon-reply,
+    .icon-forward,
+    .icon-corner-down-left,
+    .icon-corner-down-right,
+    .icon-list-indent,
+    .icon-indent,
+    .icon-outdent
+  )::before {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+/* ==================== LTR Islands ====================
+ * Code-like content and numeric or URL entry keep left-to-right order inside an RTL
+ * page. `unicode-bidi: isolate` stops neighbouring RTL text from reordering the run.
+ * Addresses, signatures, and chart roots carry the HTML `dir="ltr"` attribute.
+ */
+:is(pre, code, kbd, samp) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* `Utils.updateLiveNumber` splits the numeric run of a value into one inline-block per
+   character; without an LTR island an RTL parent lays those atoms out right to left and
+   reverses the digits. Only the numeric run is the island: a localized unit word beside it
+   stays in the page direction so it shapes, and number and unit order follow the locale. */
+.live-number {
+  unicode-bidi: isolate;
+}
+
+.live-number-digits {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+[dir="rtl"] :is(input[type="number"], input[inputmode="decimal"], input[inputmode="numeric"], input[type="url"]) {
+  direction: ltr;
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "cloid": null,
+    "closedPnl": "0.0",
+    "coin": "BTC",
+    "crossed": true,
+    "dir": "Open Short",
+    "fee": "1.058",
+    "feeToken": "USDC",
+    "hash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+    "oid": 1001,
+    "px": "47000.0",
+    "side": "A",
+    "startPosition": "0.0",
+    "sz": "0.5",
+    "tid": 5001,
+    "time": 1700000000000,
+    "twapId": null
+  },
+  {
+    "cloid": null,
+    "closedPnl": "12.5",
+    "coin": "BTC",
+    "crossed": true,
+    "dir": "Close Short",
+    "fee": "0.53",
+    "feeToken": "USDC",
+    "hash": "0x2222222222222222222222222222222222222222222222222222222222222222",
+    "oid": 1002,
+    "px": "46950.0",
+    "side": "B",
+    "startPosition": "-0.5",
+    "sz": "0.5",
+    "tid": 5002,
+    "time": 1700000060000,
+    "twapId": null
+  }
+]

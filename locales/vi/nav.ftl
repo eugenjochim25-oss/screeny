@@ -1,0 +1,33 @@
+nav-home = Trang chủ
+nav-assistant = Trợ lý
+nav-positions = Vị thế
+nav-tokens = Token
+nav-filtering = Lọc
+nav-trader = Auto Trader
+nav-copy = Copy trading
+nav-perps = Perps
+nav-wallets = Ví
+nav-transactions = Giao dịch
+nav-services = Dịch vụ
+nav-events = Sự kiện
+nav-config = Cấu hình
+nav-setup = Thiết lập
+
+nav-page-title-home = Trang chủ
+nav-page-title-assistant = Trợ lý
+nav-page-title-positions = Vị thế
+nav-page-title-tokens = Token
+nav-page-title-filtering = Lọc
+nav-page-title-trader = Auto Trader
+nav-page-title-copy = Copy trading
+nav-page-title-perps = Copy trading perps
+nav-page-title-wallets = Ví
+nav-page-title-transactions = Giao dịch
+nav-page-title-services = Dịch vụ
+nav-page-title-events = Sự kiện
+nav-page-title-config = Cấu hình
+nav-page-title-initialization = Thiết lập
+nav-page-title-login = Đăng nhập
+
+nav-migration = Di chuyển
+nav-page-title-migration = Bảng điều khiển Di chuyển

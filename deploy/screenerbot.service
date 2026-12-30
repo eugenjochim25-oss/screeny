@@ -1,0 +1,43 @@
+# ScreenerBot headless service for a Linux VPS.
+#
+# Install (see deploy/VPS_DEPLOY.md for the full checklist):
+#   sudo install -m 0644 deploy/screenerbot.service /etc/systemd/system/screenerbot.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now screenerbot
+#
+# The dashboard binds to 127.0.0.1:8080 only: the address comes from
+# [webserver] host = "127.0.0.1" in data/config.toml, and --port pins the port
+# even if the config is edited by hand. Reach it through an SSH tunnel:
+#   ssh -N -L 8080:127.0.0.1:8080 <user>@<server>
+# Never change the host to 0.0.0.0 and never open 8080 in the firewall.
+
+[Unit]
+Description=ScreenerBot headless copy-trading service
+Documentation=file:/opt/screenerbot/deploy/VPS_DEPLOY.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=screenerbot
+Group=screenerbot
+WorkingDirectory=/opt/screenerbot
+# SCREENERBOT_DATA_DIR is the base directory; stores live in its data/
+# subdirectory and logs in its logs/ subdirectory.
+Environment=SCREENERBOT_DATA_DIR=/var/lib/screenerbot
+Environment=HOME=/var/lib/screenerbot
+ExecStart=/opt/screenerbot/screenerbot --port 8080
+Restart=always
+RestartSec=5
+LimitNOFILE=65536
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

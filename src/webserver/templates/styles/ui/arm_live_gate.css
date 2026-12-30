@@ -1,0 +1,92 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* The gate in front of arming paper work live - see scripts/ui/arm_live_gate.js: the
+   readiness checklist and the acknowledgements. */
+
+/* The checks fill two columns wherever the dialog has the room, one otherwise. */
+.arm-gate-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--spacing-sm) var(--spacing-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arm-gate-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+}
+
+.arm-gate-check > i {
+  margin-top: 2px;
+  font-size: 1rem;
+}
+
+.arm-gate-check.is-passed > i {
+  color: var(--success-color);
+}
+
+.arm-gate-check.is-failed > i {
+  color: var(--error-color);
+}
+
+.arm-gate-check strong {
+  display: block;
+  font-size: var(--font-size-sm);
+}
+
+/* Its own line box: inline, a two-line detail took the title's taller line height. */
+.arm-gate-check small {
+  display: block;
+  line-height: 1.4;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.arm-gate-acks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.arm-gate-ack {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.arm-gate-title {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.arm-gate-note {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.arm-gate-unavailable {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  margin: 0;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--warning-alpha-30);
+  border-radius: var(--radius-md);
+  background: var(--warning-alpha-10);
+  color: var(--warning-color);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+.arm-gate-unavailable i {
+  margin-top: 2px;
+}

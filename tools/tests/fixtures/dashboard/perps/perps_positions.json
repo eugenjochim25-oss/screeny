@@ -1,0 +1,42 @@
+{
+  "positions": [
+    {
+      "id": 11,
+      "task_id": 1,
+      "coin": "BTC",
+      "side": "long",
+      "size": 0.0012,
+      "entry_px": 91250.5,
+      "leverage": 5,
+      "margin_usdc": 21.9,
+      "mode": "paper",
+      "status": "open",
+      "close_reason": null,
+      "opened_at_ms": 1796949600000,
+      "closed_at_ms": null,
+      "source_tid": 123456789,
+      "mark_px": 91500,
+      "unrealized_pnl_usdc": 0.2994,
+      "notional_usdc": 109.8
+    },
+    {
+      "id": 12,
+      "task_id": 1,
+      "coin": "SOL",
+      "side": "short",
+      "size": 0.5,
+      "entry_px": 138.2,
+      "leverage": 3,
+      "margin_usdc": 23.03,
+      "mode": "paper",
+      "status": "open",
+      "close_reason": null,
+      "opened_at_ms": 1796949900000,
+      "closed_at_ms": null,
+      "source_tid": 123456790,
+      "mark_px": 137.6,
+      "unrealized_pnl_usdc": 0.3,
+      "notional_usdc": 68.8
+    }
+  ]
+}

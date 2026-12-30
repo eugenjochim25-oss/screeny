@@ -1,0 +1,52 @@
+{
+  "enabled": true,
+  "network": "mainnet",
+  "running": true,
+  "account_configured": true,
+  "account_masked": "0xaaaa…aaaa",
+  "vault_configured": false,
+  "vault_masked": null,
+  "api_wallet": {
+    "stored": true,
+    "address_masked": "0xbbbb…bbbb",
+    "stored_at_ms": 1796947200000
+  },
+  "guards": {
+    "connected": true,
+    "last_stream_message_ms": 1796950000000,
+    "consecutive_errors": 0,
+    "paused_until_ms": 0
+  },
+  "latency": {
+    "count": 42,
+    "p50_ms": 310,
+    "p95_ms": 780,
+    "last_ms": 295
+  },
+  "mids_at_ms": 1796950000000,
+  "account": {
+    "account_value": 2500.5,
+    "total_margin_used": 150.25,
+    "withdrawable": 2350.25,
+    "fetched_at_ms": 1796950000000,
+    "positions": []
+  },
+  "limits": {
+    "max_leverage": 20,
+    "total_margin_usdc": 300,
+    "max_signal_age_ms": 5000,
+    "min_order_notional_usdc": 10
+  },
+  "defaults": {
+    "coins": ["BTC", "ETH", "SOL"],
+    "margin_per_trade_usdc": 50,
+    "max_leverage": 20,
+    "min_source_notional_usdc": 100,
+    "slippage_pct": 0.003,
+    "close_slippage_pct": 0.01,
+    "live_confirmation": "ARM LIVE PERPS COPY"
+  },
+  "tasks": 3,
+  "live_tasks": 0,
+  "open_positions": 2
+}

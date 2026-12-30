@@ -1,0 +1,122 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* ============================================================================
+   Trading controls: the first section of the Stats sheet. The monitor switches, the
+   loss limit meter and the force stop share one wrapping row.
+   ============================================================================ */
+
+.stats-controls {
+  flex-flow: row wrap;
+  align-items: flex-start;
+  gap: var(--spacing-md) var(--spacing-lg);
+}
+
+.stats-control {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-width: 0;
+}
+
+.stats-control[hidden] {
+  display: none;
+}
+
+label.stats-control {
+  cursor: pointer;
+}
+
+.stats-control-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+
+.stats-control-label {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.stats-control-note {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.stats-control-note[hidden] {
+  display: none;
+}
+
+.stats-controls-note {
+  flex: 1 0 100%;
+}
+
+.stats-loss-limit {
+  flex: 1 1 260px;
+}
+
+.stats-loss-limit .stats-control-text {
+  flex: 1 1 auto;
+}
+
+.stats-force-stop {
+  flex-direction: column;
+  align-items: flex-end;
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+.loss-limit-value {
+  margin-inline-start: var(--spacing-xs);
+  font-family: var(--font-data);
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  color: var(--text-secondary);
+}
+
+.loss-limit-bar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--bg-tertiary);
+}
+
+.loss-limit-bar[hidden] {
+  display: none;
+}
+
+.loss-limit-progress {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: var(--radius-xs);
+  background: var(--text-secondary);
+  transition:
+    width 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.loss-limit-progress.limit-warning {
+  background: var(--warning-color);
+}
+
+.loss-limit-progress.limit-exceeded {
+  background: var(--error-color);
+}
+
+/* A narrow sheet gives every control the full row, the force stop under the rest. */
+@container sheet (width < 640px) {
+  .stats-control {
+    flex: 1 1 100%;
+  }
+
+  .stats-force-stop {
+    align-items: flex-start;
+    margin-inline-start: 0;
+    text-align: start;
+  }
+}

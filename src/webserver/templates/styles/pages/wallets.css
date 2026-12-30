@@ -1,0 +1,178 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* Wallets Page - Modern Full-Width Layout with Subtabs */
+
+/* =============================================================================
+   Page Layout
+   ============================================================================= */
+
+.wallets-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg-primary);
+  overflow: hidden;
+}
+
+/* Global icon centering for this page */
+.wallets-page i[class^="icon-"],
+.wallets-page i[class*=" icon-"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  vertical-align: middle;
+}
+
+/* The centring above outranks a component's own [hidden] rule for an icon. */
+.wallets-page i[hidden] {
+  display: none;
+}
+
+/* =============================================================================
+   Main Content Area — no padding, panels own their spacing
+   ============================================================================= */
+
+.wallets-main {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* =============================================================================
+   Tab Panels
+   ============================================================================= */
+
+.wallets-tab-panels {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Main wallet panel: DataTable fills available height, no outer padding */
+.wallet-tab-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.wallets-tab-panels[hidden],
+.wallet-tab-panel[hidden] {
+  display: none;
+}
+
+/* Each panel's DataTable mount fills the panel, so the table's height is the panel's
+   and its rows scroll inside it. Without this the mount takes its content height, and
+   the table's `height: 100%` follows the engine's intrinsic sizing: rows past the
+   panel are clipped with no scrollbar, or the table shrinks to a single row. */
+#tokens-datatable-root,
+#other-wallets-table-container,
+#watched-wallets-root {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* An access gate replaces the tab panels, inset from the page edge. */
+.wallets-access-gate {
+  margin: var(--spacing-lg);
+}
+
+/* =============================================================================
+   Main Wallet Section - Enhanced Design
+   ============================================================================= */
+
+/* Extracted to wallets/main_wallet.css */
+
+/* =============================================================================
+   Wallet Badges
+   ============================================================================= */
+
+.wallet-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.wallet-badge.generated {
+  background: var(--success-alpha-10);
+  color: var(--success-color);
+}
+
+.wallet-badge.imported {
+  background: var(--info-alpha-10);
+  color: var(--info-color);
+}
+
+.wallet-badge.migrated {
+  background: var(--primary-alpha-10);
+  color: var(--primary-color);
+}
+
+/* =============================================================================
+   Replaced Wallet
+   ============================================================================= */
+
+/* A replaced trading wallet's row: when it was replaced and the backup folder that
+   holds its positions, transactions and wallet history. */
+.wallet-replaced {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 0.75rem;
+}
+
+.wallet-replaced-path {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* =============================================================================
+   Copy Buttons
+   ============================================================================= */
+
+.copy-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.copy-btn:hover {
+  background: var(--primary-alpha-10);
+  color: var(--primary-color);
+}
+
+/* =============================================================================
+   Responsive Design
+   ============================================================================= */
+
+@media (width <= 600px) {
+  .wallets-main {
+    padding: var(--spacing-md);
+  }
+}

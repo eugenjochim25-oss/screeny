@@ -1,0 +1,424 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* Hint Popover Styles - Contextual Help System */
+
+/* =============================================================================
+   Hint Trigger Button
+   ============================================================================= */
+
+.hint-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin-inline-start: var(--spacing-xs);
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    transform 0.15s ease;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.hint-trigger:hover {
+  color: var(--primary-color);
+}
+
+.hint-trigger:active {
+  transform: scale(0.92);
+}
+
+/* Trigger sizes: the hit area, with the glyph scaled to it */
+.hint-trigger--sm {
+  width: 16px;
+  height: 16px;
+  font-size: 0.75rem;
+}
+
+.hint-trigger--md {
+  width: 20px;
+  height: 20px;
+  font-size: 0.875rem;
+}
+
+.hint-trigger--lg {
+  width: 24px;
+  height: 24px;
+  font-size: 1rem;
+}
+
+.hint-trigger i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+/* =============================================================================
+   Hint Popover Container - Uses centralized floating.css variables
+   ============================================================================= */
+
+.hint-popover {
+  position: fixed;
+  z-index: var(--z-hint-popover);
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: 360px;
+  background: var(--floating-bg);
+  border: 1px solid var(--floating-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-floating-lg);
+  box-sizing: border-box;
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(0.95) translateY(4px);
+  transition:
+    opacity var(--floating-duration) var(--floating-easing-out),
+    transform var(--floating-duration) var(--floating-easing-bounce);
+  pointer-events: none;
+}
+
+.hint-popover--visible {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  pointer-events: auto;
+}
+
+/* =============================================================================
+   Popover Arrow
+   ============================================================================= */
+
+.hint-popover__arrow {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--floating-bg);
+  border: 1px solid var(--floating-border);
+  transform: rotate(45deg);
+  z-index: -1;
+}
+
+/* Arrow positions */
+.hint-popover--right .hint-popover__arrow {
+  /* rtl-ok: arrow side and offset are set by JS in physical viewport coordinates */
+  left: -7px;
+  top: 50%;
+  margin-top: -6px;
+  /* rtl-ok: arrow side and offset are set by JS in physical viewport coordinates */
+  border-right: none;
+  border-top: none;
+}
+
+.hint-popover--left .hint-popover__arrow {
+  /* rtl-ok: arrow side and offset are set by JS in physical viewport coordinates */
+  right: -7px;
+  top: 50%;
+  margin-top: -6px;
+  /* rtl-ok: arrow side and offset are set by JS in physical viewport coordinates */
+  border-left: none;
+  border-bottom: none;
+}
+
+.hint-popover--bottom .hint-popover__arrow {
+  top: -7px;
+  /* rtl-ok: arrow side and offset are set by JS in physical viewport coordinates */
+  left: 50%;
+  /* rtl-ok: arrow side and offset are set by JS in physical viewport coordinates */
+  margin-left: -6px;
+  border-bottom: none;
+  /* rtl-ok: arrow side and offset are set by JS in physical viewport coordinates */
+  border-right: none;
+}
+
+.hint-popover--top .hint-popover__arrow {
+  bottom: -7px;
+  /* rtl-ok: arrow side and offset are set by JS in physical viewport coordinates */
+  left: 50%;
+  /* rtl-ok: arrow side and offset are set by JS in physical viewport coordinates */
+  margin-left: -6px;
+  border-top: none;
+  /* rtl-ok: arrow side and offset are set by JS in physical viewport coordinates */
+  border-left: none;
+}
+
+/* =============================================================================
+   Popover Header
+   ============================================================================= */
+
+.hint-popover__header {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.hint-popover__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-color);
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.hint-popover__title {
+  flex: 1;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.hint-popover__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin-block: -4px;
+  margin-inline: 0 -4px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.hint-popover__close:hover {
+  color: var(--text-primary);
+  background: var(--hover-bg);
+}
+
+/* =============================================================================
+   Popover Content
+   ============================================================================= */
+
+.hint-popover__content {
+  min-height: 0;
+  padding: var(--spacing-md);
+  overflow-y: visible;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.hint-popover--scrollable .hint-popover__content {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.hint-popover__content p {
+  margin: 0 0 var(--spacing-sm) 0;
+}
+
+.hint-popover__content p:last-child {
+  margin-bottom: 0;
+}
+
+.hint-popover__content strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.hint-popover__content em {
+  font-style: italic;
+}
+
+.hint-popover__content code {
+  display: inline-block;
+  padding: 0.1em 0.4em;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--primary-color);
+}
+
+/* Lists */
+.hint-popover__list {
+  margin: var(--spacing-sm) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hint-popover__list-item {
+  position: relative;
+  padding-inline-start: 1.25em;
+  margin-bottom: 0.4em;
+}
+
+.hint-popover__list-item:last-child {
+  margin-bottom: 0;
+}
+
+.hint-popover__list-item::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.55em;
+  width: 5px;
+  height: 5px;
+  background: var(--primary-color);
+  border-radius: var(--radius-full);
+  opacity: 0.7;
+}
+
+/* =============================================================================
+   Popover Footer
+   ============================================================================= */
+
+.hint-popover__footer {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.hint-popover__learn-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--primary-color);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.hint-popover__learn-more:hover {
+  color: var(--primary-hover);
+  text-decoration: underline;
+}
+
+.hint-popover__learn-more i {
+  font-size: 0.7rem;
+  opacity: 0.8;
+}
+
+.hint-popover__dismiss {
+  /* Centred row. */
+  --control-line-offset: 0px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+  transition: color var(--transition-fast);
+}
+
+.hint-popover__dismiss:hover {
+  color: var(--text-secondary);
+}
+
+/* =============================================================================
+   Animations
+   ============================================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .hint-trigger,
+  .hint-popover {
+    transition: none;
+  }
+}
+
+/* Disabled animations mode */
+.no-animations .hint-trigger,
+.no-animations .hint-popover {
+  transition: none;
+}
+
+/* =============================================================================
+   Dark Theme Adjustments
+   ============================================================================= */
+
+[data-theme="dark"] .hint-popover {
+  box-shadow: var(--shadow-floating-lg);
+}
+
+[data-theme="dark"] .hint-popover__arrow {
+  background: var(--floating-bg);
+}
+
+[data-theme="dark"] .hint-popover__content code {
+  background: rgb(0, 0, 0, 0.3);
+}
+
+/* =============================================================================
+   Light Theme Adjustments
+   ============================================================================= */
+
+[data-theme="light"] .hint-popover {
+  box-shadow: var(--shadow-floating-md);
+}
+
+/* =============================================================================
+   Responsive Adjustments
+   ============================================================================= */
+
+@media (width <= 768px) {
+  .hint-popover {
+    max-width: calc(100vw - 32px);
+    width: auto;
+  }
+
+  .hint-popover__arrow {
+    display: none;
+  }
+
+  .hint-popover--right,
+  .hint-popover--left {
+    /* On mobile, always position below */
+    transform-origin: top center;
+  }
+}
+
+/* =============================================================================
+   Tab Bar Integration
+   ============================================================================= */
+
+/* Hint trigger inside tab labels */
+.tab-bar .hint-trigger {
+  margin-inline-start: 6px;
+  opacity: 0.7;
+  transition:
+    opacity 0.15s ease,
+    color 0.15s ease;
+}
+
+.tab-bar .tab:hover .hint-trigger,
+.tab-bar .tab.active .hint-trigger,
+.tab-bar .hint-trigger:focus {
+  opacity: 1;
+}
+
+/* Hint trigger in section headers */
+.settings-section-title .hint-trigger,
+.card-header .hint-trigger,
+.panel-header .hint-trigger {
+  margin-inline-start: 8px;
+}
+

@@ -1,0 +1,680 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* ==================== Image Column Styles ==================== */
+
+/* Image cell container */
+.dt-image-cell {
+  padding: 8px 12px !important;
+}
+
+.dt-image-container {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+}
+
+.dt-image-clickable {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.dt-image-clickable:hover {
+  opacity: 0.85;
+}
+
+.dt-image-clickable:active {
+  opacity: 0.7;
+}
+
+/* Image element */
+.dt-image {
+  display: inline-block;
+  flex-shrink: 0;
+  object-fit: cover;
+  border: 2px solid var(--border-color);
+  transition: all 0.2s;
+}
+
+.dt-image:hover {
+  border-color: var(--primary-color);
+  transform: scale(1.05);
+}
+
+/* Image shapes */
+.dt-img-circle {
+  border-radius: var(--radius-full);
+}
+
+.dt-img-square {
+  border-radius: 0;
+}
+
+.dt-img-rounded {
+  border-radius: var(--radius-md);
+}
+
+/* Image fallback (emoji or placeholder) */
+.dt-image-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--bg-secondary);
+  border: 2px solid var(--border-color);
+  color: var(--text-secondary);
+  font-weight: 600;
+  user-select: none;
+}
+
+.dt-image-fallback.dt-img-circle {
+  border-radius: var(--radius-full);
+}
+
+.dt-image-fallback.dt-img-square {
+  border-radius: 0;
+}
+
+.dt-image-fallback.dt-img-rounded {
+  border-radius: var(--radius-md);
+}
+
+/* Text alongside image */
+.dt-image-text {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
+}
+
+/* Render error styling */
+.dt-render-error {
+  color: var(--error-color);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 2px 6px;
+  background: rgb(239, 68, 68, 0.1);
+  border-radius: var(--radius-sm);
+  cursor: help;
+}
+
+/* Dark theme adjustments */
+[data-theme="dark"] .dt-image {
+  border-color: rgb(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .dt-image:hover {
+  border-color: var(--primary-color);
+}
+
+[data-theme="dark"] .dt-image-fallback {
+  background: rgb(255, 255, 255, 0.05);
+  border-color: rgb(255, 255, 255, 0.1);
+}
+
+/* Loading skeleton for lazy-loaded images */
+@keyframes dt-shimmer {
+  0% {
+    background-position: -468px 0;
+  }
+
+  100% {
+    background-position: 468px 0;
+  }
+}
+
+.dt-image[loading="lazy"] {
+  background: linear-gradient(
+    var(--to-inline-end),
+    var(--bg-secondary) 0%,
+    var(--bg-hover) 50%,
+    var(--bg-secondary) 100%
+  );
+  background-size: 468px 100%;
+  animation: dt-shimmer 1.2s infinite;
+}
+
+/* Responsive adjustments */
+@media (width <= 768px) {
+  .dt-image-text {
+    max-width: 100px;
+    font-size: 0.8125rem;
+  }
+
+  .dt-image-container {
+    gap: 8px;
+  }
+}
+
+/* ==================== Action Buttons Column Styles ==================== */
+
+/* Action cell container. Row actions sit at the end of their cell, so when rows offer
+   different numbers of actions the trailing ones (Edit, Delete) still line up down the
+   column. The container stays inline: the column's content floor measures inline boxes. */
+.dt-actions-cell {
+  padding: 8px 12px !important;
+  white-space: nowrap;
+  text-align: end;
+}
+
+/* The header of an actions column stands over the buttons, at the end of the column. */
+.data-table th.dt-actions-header {
+  text-align: end;
+}
+
+.data-table th.dt-actions-header .dt-header-content {
+  justify-content: flex-end;
+}
+
+.dt-actions-container {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Action button base */
+.dt-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-base);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.dt-action-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--primary-color);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgb(0, 0, 0, 0.1);
+}
+
+.dt-action-btn:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.dt-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Action button icon */
+.dt-action-btn-icon {
+  font-size: 0.9375rem;
+  line-height: 1;
+}
+
+/* Action button variants. A row action is one neutral outline button in every
+   table; the variant colours only the glyph and border on hover and focus, so a
+   destructive action reads red at the moment it is about to act and is never a
+   filled block repeated down the table. */
+.dt-action-btn-primary:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.dt-action-btn-success:hover {
+  border-color: var(--success-color);
+  color: var(--success-color);
+}
+
+.dt-action-btn-danger:hover {
+  border-color: var(--error-color);
+  color: var(--error-color);
+}
+
+.dt-action-btn-warning:hover {
+  border-color: var(--warning-color);
+  color: var(--warning-color);
+}
+
+.dt-action-btn-ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+.dt-action-btn-ghost:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-color);
+}
+
+/* Icon-only button */
+.dt-action-btn-icon-only {
+  padding: 6px;
+  min-width: 32px;
+  min-height: 32px;
+}
+
+/* Small button variant */
+.dt-action-btn-sm {
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  min-height: 26px;
+}
+
+.dt-action-btn-sm.dt-action-btn-icon-only {
+  padding: 4px;
+  min-width: 26px;
+  min-height: 26px;
+}
+
+/* ==================== Responsive Action Buttons (Container Query) ====================
+ * Wraps the row action buttons. Uses a container query on the column width so
+ * text labels (`.row-action-label`) only appear when the column is wide enough;
+ * below the threshold the buttons collapse to compact icon-only squares. This
+ * pairs with the floating/pinned actions column, which can be resized narrow.
+ */
+.dt-actions-flex {
+  /* Deterministic geometry — kept in sync with actionsMinWidth() in the page
+     scripts (positions.js / tokens.js / favorites.js) so the column's computed
+     min-width ALWAYS fits every collapsed button with zero clipping. */
+  --dt-action-btn: 32px;
+  --dt-action-gap: 6px;
+
+  container-type: inline-size;
+  display: flex;
+  gap: var(--dt-action-gap);
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+/* Text label hidden by default — shown only when the column is wide enough. */
+.row-action-label {
+  display: none;
+}
+
+@container (min-width: 220px) {
+  .row-action-label {
+    display: inline;
+    margin-inline-start: 4px;
+  }
+}
+
+.dt-actions-flex .btn {
+  flex-shrink: 0;
+}
+
+/* Collapsed (narrow column): fixed icon-only squares. box-sizing:border-box
+   makes the rendered width exactly --dt-action-btn regardless of border/padding,
+   so n buttons + gaps fit precisely inside the column min-width. */
+@container (max-width: 219px) {
+  .dt-actions-flex .btn {
+    box-sizing: border-box;
+    width: var(--dt-action-btn);
+    min-width: var(--dt-action-btn);
+    height: var(--dt-action-btn);
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+/* ==================== Dropdown Menu (Three Dot Style) ==================== */
+
+/* Dropdown trigger */
+.dt-actions-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.dt-actions-dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: all var(--transition-base);
+  user-select: none;
+}
+
+.dt-actions-dropdown-trigger:hover {
+  background: var(--bg-hover);
+  border-color: var(--primary-color);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgb(0, 0, 0, 0.1);
+}
+
+.dt-actions-dropdown-trigger:active {
+  transform: translateY(0);
+}
+
+.dt-actions-dropdown-trigger.active {
+  background: var(--bg-hover);
+  border-color: var(--primary-color);
+}
+
+/* Dropdown menu: the one menu look from floating.css. Opening portals it to the body,
+   where core/menu_manager.js places it beside its trigger, above or below it. */
+.dt-actions-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  inset-inline-end: 0;
+  min-width: 160px;
+  padding-block: var(--menu-padding-block);
+  background: var(--menu-bg);
+  border: 1px solid var(--menu-border);
+  border-radius: var(--menu-radius);
+  box-shadow: var(--menu-shadow);
+  z-index: var(--z-dropdown);
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+  transform: var(--menu-enter);
+  transform-origin: calc(50% + var(--dir-sign) * 50%) top;
+  transition: var(--menu-transition);
+}
+
+.dt-actions-dropdown-menu.open {
+  display: block;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.dt-actions-dropdown-menu.menu-start {
+  inset-inline: 0 auto;
+  transform-origin: calc(50% - var(--dir-sign) * 50%) top;
+}
+
+.dt-actions-dropdown-menu.is-portaled {
+  position: fixed;
+  top: auto;
+  /* rtl-ok: portaled menu positioned by JS in viewport coordinates */
+  right: auto;
+  /* rtl-ok: portaled menu positioned by JS in viewport coordinates */
+  left: auto;
+  z-index: var(--z-menu-portal);
+}
+
+.dt-actions-dropdown-menu.is-portaled.menu-above {
+  transform: var(--menu-enter-above);
+  transform-origin: calc(50% + var(--dir-sign) * 50%) bottom;
+}
+
+.dt-actions-dropdown-menu.is-portaled.menu-start.menu-above {
+  transform-origin: calc(50% - var(--dir-sign) * 50%) bottom;
+}
+
+.dt-actions-dropdown-menu.is-portaled.menu-above.open {
+  transform: none;
+}
+
+/* Dropdown item */
+.dt-actions-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: var(--menu-item-gap);
+  min-height: var(--menu-item-min-height);
+  padding: var(--menu-item-padding);
+  border-radius: 0;
+  font-size: var(--menu-item-font-size);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.dt-actions-dropdown-item:hover,
+.dt-actions-dropdown-item:focus-visible {
+  background: var(--menu-item-hover-bg);
+}
+
+.dt-actions-dropdown-item.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.dt-actions-dropdown-item.danger {
+  color: var(--error-color);
+}
+
+.dt-actions-dropdown-item.danger:hover,
+.dt-actions-dropdown-item.danger:focus-visible {
+  background: var(--menu-item-danger-hover-bg);
+}
+
+/* Dropdown item icon */
+.dt-actions-dropdown-item-icon {
+  font-size: var(--menu-item-icon-size);
+  line-height: 1;
+  flex-shrink: 0;
+  color: var(--menu-item-icon-color);
+}
+
+.dt-actions-dropdown-item.danger .dt-actions-dropdown-item-icon {
+  color: inherit;
+}
+
+/* Dropdown divider */
+.dt-actions-dropdown-divider {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--menu-border);
+}
+
+/* Dark theme support */
+[data-theme="dark"] .dt-action-btn {
+  border-color: rgb(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .dt-actions-dropdown-trigger {
+  border-color: rgb(255, 255, 255, 0.1);
+}
+
+/* Responsive adjustments */
+@media (width <= 768px) {
+  .dt-actions-container {
+    gap: 4px;
+  }
+
+  .dt-action-btn {
+    padding: 4px 8px;
+    font-size: 0.75rem;
+  }
+
+  .dt-action-btn-icon-only {
+    min-width: 28px;
+    min-height: 28px;
+  }
+
+  .dt-actions-dropdown-trigger {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* =============================================================================
+   Trading Terminal Numeric Styles
+   ============================================================================= */
+
+/* Value-typed columns. The DataTable stamps the column's `type` as `data-type` on the
+   header and on every cell (`NUMERIC_COLUMN_TYPES` in scripts/ui/data_table.js), so a
+   numeric column is end-aligned from one declaration and its header follows it. */
+.data-table th:is(
+    [data-type="number"],
+    [data-type="price"],
+    [data-type="percent"],
+    [data-type="sol"],
+    [data-type="currency"]
+  ) {
+  text-align: end;
+}
+
+.data-table th:is(
+    [data-type="number"],
+    [data-type="price"],
+    [data-type="percent"],
+    [data-type="sol"],
+    [data-type="currency"]
+  )
+  .dt-header-content {
+  justify-content: flex-end;
+}
+
+/* The sort indicator leads an end-aligned label so the label's last glyph lines up
+   with the values' last digit. */
+.data-table th:is(
+    [data-type="number"],
+    [data-type="price"],
+    [data-type="percent"],
+    [data-type="sol"],
+    [data-type="currency"]
+  )
+  .dt-sort-icon {
+  order: -1;
+}
+
+/* Numeric cells use tabular figures. Each cell is an LTR island, so digits keep
+   their order in an RTL table and an ellipsis on a truncated value cuts its least
+   significant end. */
+.data-table td:is(
+    [data-type="number"],
+    [data-type="price"],
+    [data-type="percent"],
+    [data-type="sol"],
+    [data-type="currency"]
+  ) {
+  font-family: var(--font-data);
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-align: end;
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
+/* A value never wraps, its unit included ("0.0391 SOL"), even inside the line
+   clamp of a uniform-row table; the column is never narrower than its widest value
+   (`_measureContentFloors` in scripts/ui/data_table/column_management.js). */
+.data-table.uniform-rows
+  td:is(
+    [data-type="number"],
+    [data-type="price"],
+    [data-type="percent"],
+    [data-type="sol"],
+    [data-type="currency"]
+  )
+  .dt-cell-clamp {
+  white-space: nowrap;
+}
+
+/* Inside the LTR island `end` is the physical right; an RTL table's numeric end is
+   its left, which is the island's `start`. */
+[dir="rtl"]
+  .data-table
+  td:is(
+    [data-type="number"],
+    [data-type="price"],
+    [data-type="percent"],
+    [data-type="sol"],
+    [data-type="currency"]
+  ) {
+  text-align: start;
+}
+
+/* Positive values (profit, gain) */
+.data-table .dt-positive,
+.data-table td.positive,
+.data-table [data-value-type="positive"] {
+  color: var(--success-color);
+}
+
+/* Negative values (loss) */
+.data-table .dt-negative,
+.data-table td.negative,
+.data-table [data-value-type="negative"] {
+  color: var(--error-color);
+}
+
+/* Price display with emphasis */
+.data-table .dt-price {
+  font-family: var(--font-data);
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  font-weight: 600;
+}
+
+/* Percentage with background indicator */
+.data-table .dt-pnl {
+  font-family: var(--font-data);
+  font-feature-settings: "tnum" 1;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.data-table .dt-pnl.positive {
+  color: var(--success-color);
+  background: var(--success-alpha-10);
+}
+
+.data-table .dt-pnl.negative {
+  color: var(--error-color);
+  background: var(--danger-alpha-10);
+}
+
+/* SOL amount display */
+.data-table .dt-sol {
+  font-family: var(--font-data);
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  font-weight: 500;
+}
+
+.data-table .dt-sol::after {
+  content: " SOL";
+  font-size: 0.8em;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+/* Time/duration display */
+.data-table .dt-time {
+  font-family: var(--font-data);
+  font-feature-settings: "tnum" 1;
+  color: var(--text-secondary);
+}
+
+/* Address/signature truncated display */
+.data-table .dt-address {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--text-secondary);
+}
+
+/* Token symbol in tables */
+.data-table .dt-symbol {
+  font-weight: 600;
+  color: var(--text-primary);
+}

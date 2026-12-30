@@ -1,0 +1,396 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/**
+ * Confirmation Dialog Styles
+ * 
+ * Glassmorphic modal dialog matching toast/notification design
+ */
+
+/* ============================================
+   BACKDROP
+   ============================================ */
+
+.confirmation-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: var(--z-confirmation); /* Above all dialogs */
+  opacity: 0;
+  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.confirmation-dialog-backdrop--visible {
+  opacity: 1;
+}
+
+/* ============================================
+   DIALOG
+   ============================================ */
+
+.confirmation-dialog {
+  position: fixed;
+  top: 50%;
+  /* rtl-ok: centered with translateX
+ */
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.9);
+  display: flex;
+  flex-direction: column;
+  width: 90%;
+  max-width: 440px;
+  max-height: 90vh;
+  background: rgb(18, 24, 39, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgb(255, 255, 255, 0.1);
+  border-radius: var(--radius-xl);
+  box-shadow:
+    0 20px 60px rgb(0, 0, 0, 0.5),
+    0 0 0 1px rgb(255, 255, 255, 0.05) inset;
+  z-index: var(--z-confirmation-dialog); /* Above backdrop */
+  padding: 24px;
+  opacity: 0;
+  transition:
+    opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.confirmation-dialog--visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Three actions need the room to sit on one line at desktop widths. */
+.confirmation-dialog--with-alternate {
+  max-width: 560px;
+}
+
+/* A body with a checklist, or one that would scroll at the default width: the dialog
+   grows sideways before its body scrolls. */
+.confirmation-dialog--wide {
+  max-width: 620px;
+}
+
+/* ============================================
+   HEADER
+   ============================================ */
+
+.confirmation-dialog__header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+/* The dialog's icon is a bare glyph inline with the title: size and colour only. */
+.confirmation-dialog__icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.confirmation-dialog--danger .confirmation-dialog__icon {
+  color: var(--error-color);
+}
+
+.confirmation-dialog--warning .confirmation-dialog__icon {
+  color: var(--warning-color);
+}
+
+.confirmation-dialog--info .confirmation-dialog__icon {
+  color: #58a6ff;
+}
+
+.confirmation-dialog__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: rgb(255, 255, 255, 0.95);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+/* ============================================
+   CONTENT
+   ============================================ */
+
+/* The content takes what the header and footer leave of the window's height; only the
+   caller's body scrolls, and only once the dialog reaches that height. */
+.confirmation-dialog__content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin-bottom: 24px;
+}
+
+.confirmation-dialog__message {
+  margin: 0;
+  font-size: 14px;
+  color: rgb(255, 255, 255, 0.75);
+  line-height: 1.6;
+}
+
+/* Caller-supplied content below the message, such as a checklist and acknowledgements. */
+.confirmation-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  min-height: 0;
+  margin-top: var(--spacing-md);
+  overflow-y: auto;
+  text-align: start;
+}
+
+/* Facts a confirmation restates before the user commits, as a term and its value per row. */
+.confirmation-dialog__facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--spacing-xs) var(--spacing-md);
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgb(255, 255, 255, 0.8);
+}
+
+.confirmation-dialog__facts dt {
+  color: rgb(255, 255, 255, 0.55);
+}
+
+.confirmation-dialog__facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.confirmation-dialog__checkbox {
+  /* Centred row inside its own padded card. */
+  --control-line-offset: 0px;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px;
+  background: rgb(255, 255, 255, 0.03);
+  border: 1px solid rgb(255, 255, 255, 0.08);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+
+.confirmation-dialog__checkbox:hover {
+  background: rgb(255, 255, 255, 0.05);
+  border-color: rgb(255, 255, 255, 0.12);
+}
+
+.confirmation-dialog__checkbox span {
+  font-size: 13px;
+  color: rgb(255, 255, 255, 0.8);
+  line-height: 1.5;
+}
+
+/* ============================================
+   FOOTER (Buttons)
+   ============================================ */
+
+.confirmation-dialog__footer {
+  flex-shrink: 0;
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.confirmation-dialog__button {
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: all var(--transition-base);
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  min-width: 100px;
+  white-space: nowrap;
+}
+
+/* Set by the dialog when its actions do not fit one line: one full-width action per
+   row, the confirm action on top. */
+.confirmation-dialog__footer--stacked {
+  flex-direction: column-reverse;
+}
+
+.confirmation-dialog__footer--stacked .confirmation-dialog__button {
+  width: 100%;
+  min-width: 0;
+}
+
+.confirmation-dialog__button--cancel,
+.confirmation-dialog__button--alternate {
+  background: rgb(255, 255, 255, 0.08);
+  color: rgb(255, 255, 255, 0.9);
+  border: 1px solid rgb(255, 255, 255, 0.15);
+}
+
+.confirmation-dialog__button--cancel:hover,
+.confirmation-dialog__button--alternate:hover {
+  background: rgb(255, 255, 255, 0.12);
+  border-color: rgb(255, 255, 255, 0.25);
+}
+
+.confirmation-dialog__button--cancel:active,
+.confirmation-dialog__button--alternate:active {
+  background: rgb(255, 255, 255, 0.06);
+}
+
+.confirmation-dialog__button--confirm {
+  background: var(--confirm-color);
+  color: var(--text-on-fill);
+}
+
+/* A confirm gated on input reads as unavailable until the input allows it. */
+.confirmation-dialog__button--confirm:disabled {
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.confirmation-dialog--danger .confirmation-dialog__button--confirm {
+  --confirm-color: var(--error-color);
+}
+
+.confirmation-dialog--warning .confirmation-dialog__button--confirm {
+  --confirm-color: var(--warning-color);
+}
+
+.confirmation-dialog--info .confirmation-dialog__button--confirm {
+  --confirm-color: #58a6ff;
+}
+
+/* A save is the shared primary action, whatever the dialog's variant. */
+.confirmation-dialog .confirmation-dialog__button--primary {
+  --confirm-color: var(--button-primary-bg);
+}
+
+.confirmation-dialog__button--confirm:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgb(0, 0, 0, 0.3);
+}
+
+.confirmation-dialog__button--confirm:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgb(0, 0, 0, 0.3);
+}
+
+/* ============================================
+   RESPONSIVE (Mobile)
+   ============================================ */
+
+@media (width <= 480px) {
+  .confirmation-dialog {
+    width: 95%;
+    padding: 20px;
+  }
+
+  .confirmation-dialog__title {
+    font-size: 16px;
+  }
+
+  .confirmation-dialog__message {
+    font-size: 13px;
+  }
+
+  .confirmation-dialog__footer {
+    flex-direction: column-reverse;
+  }
+
+  .confirmation-dialog__button {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* ============================================
+   ACCESSIBILITY
+   ============================================ */
+
+/* High contrast mode */
+@media (prefers-contrast: more) {
+  .confirmation-dialog {
+    border: 2px solid var(--confirm-color, #fff);
+    background: rgb(0, 0, 0, 0.98);
+  }
+
+  .confirmation-dialog__title,
+  .confirmation-dialog__message {
+    color: #fff;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .confirmation-dialog-backdrop,
+  .confirmation-dialog {
+    transition: opacity 0.1s ease;
+  }
+
+  .confirmation-dialog {
+    transform: translate(-50%, -50%);
+  }
+
+  .confirmation-dialog--visible {
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* ============================================
+   LIGHT THEME SUPPORT
+   ============================================ */
+
+[data-theme="light"] .confirmation-dialog {
+  background: rgb(255, 255, 255, 0.98);
+  border-color: rgb(0, 0, 0, 0.15);
+  box-shadow:
+    0 20px 60px rgb(0, 0, 0, 0.2),
+    0 0 0 1px rgb(0, 0, 0, 0.05) inset;
+}
+
+[data-theme="light"] .confirmation-dialog__title {
+  color: rgb(0, 0, 0, 0.95);
+}
+
+[data-theme="light"] .confirmation-dialog__message {
+  color: rgb(0, 0, 0, 0.75);
+}
+
+[data-theme="light"] .confirmation-dialog__checkbox {
+  background: rgb(0, 0, 0, 0.03);
+  border-color: rgb(0, 0, 0, 0.1);
+}
+
+[data-theme="light"] .confirmation-dialog__checkbox:hover {
+  background: rgb(0, 0, 0, 0.05);
+  border-color: rgb(0, 0, 0, 0.15);
+}
+
+[data-theme="light"] .confirmation-dialog__checkbox span {
+  color: rgb(0, 0, 0, 0.8);
+}
+
+[data-theme="light"] .confirmation-dialog__button--cancel,
+[data-theme="light"] .confirmation-dialog__button--alternate {
+  background: rgb(0, 0, 0, 0.06);
+  color: rgb(0, 0, 0, 0.9);
+  border-color: rgb(0, 0, 0, 0.15);
+}
+
+[data-theme="light"] .confirmation-dialog__button--cancel:hover,
+[data-theme="light"] .confirmation-dialog__button--alternate:hover {
+  background: rgb(0, 0, 0, 0.1);
+  border-color: rgb(0, 0, 0, 0.2);
+}
+

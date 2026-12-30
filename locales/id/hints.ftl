@@ -1,0 +1,435 @@
+# Contextual hints: one title and one body per hint, keyed by the hint id.
+# Bodies use a small markdown subset (**bold** and bullet lines) that the hint popover renders.
+
+## Categories
+
+hints-category-positions = Posisi
+hints-category-filtering = Pemfilteran
+hints-category-trader = Auto Trader
+hints-category-services = Layanan
+hints-category-wallet = Dompet
+hints-category-wallets = Dompet
+hints-category-config = Konfigurasi
+hints-category-config-telegram = { -telegram }
+hints-category-token-details = Detail Token
+hints-category-ui = Antarmuka
+
+## positions
+
+hints-positions-overview-title = Ringkasan Posisi
+hints-positions-overview-content =
+    Kepemilikan token dan posisi trading Anda saat ini.
+
+    Metrik utama:
+    • **Harga Entry** — harga rata-rata yang dibayar (termasuk DCA)
+    • **Harga Saat Ini** — harga langsung dari cadangan pool
+    • **P&L** — untung/rugi belum terealisasi dalam SOL dan %
+    • **Ukuran** — total jumlah token yang dipegang
+
+    Klik posisi mana pun untuk opsi pengelolaan detail.
+hints-positions-dca-title = DCA (Dollar Cost Average)
+hints-positions-dca-content =
+    DCA memungkinkan penambahan ke posisi yang ada pada harga berbeda.
+
+    Saat DCA terpicu:
+    • Token tambahan dibeli
+    • Harga entry dihitung ulang sebagai rata-rata tertimbang
+    • Ukuran posisi bertambah
+    • Jumlah entry bertambah
+
+    Atur aturan DCA di pengaturan **Auto Trader**.
+hints-positions-partial-exit-title = Exit Parsial
+hints-positions-partial-exit-content =
+    Jual sebagian posisi Anda dan pertahankan sisanya.
+
+    Manfaat:
+    • Amankan sebagian profit sambil tetap terpapar
+    • Kurangi ukuran posisi tanpa menutup sepenuhnya
+    • Terapkan tangga take-profit
+
+    Setiap exit parsial dicatat terpisah untuk pelacakan P&L yang akurat.
+hints-positions-management-title = Pengelolaan Posisi
+hints-positions-management-content =
+    Pengelolaan menentukan otomatisasi mana yang boleh bertindak pada posisi.
+
+    • Auto Trader: exit keamanan, exit kebijakan, dan auto-DCA
+    • Hanya Pengguna: tanpa aksi otomatis
+    • Tugas Salin: exit keamanan dan copy-sell
+    • Hibrida: exit keamanan, exit kebijakan, dan copy-sell
+
+    Anda menjual atau menambah sendiri. Pembelian manual secara default dikelola manual sehingga bot tidak dapat menjual token yang sengaja Anda beli. Nonaktifkan untuk mengembalikan posisi ke auto-trader.
+
+## filtering
+
+hints-filtering-overview-title = Pemfilteran Token
+hints-filtering-overview-content =
+    Pemfilteran menentukan token mana yang layak diperdagangkan.
+
+    Token harus lolos **semua kriteria yang aktif** agar muncul di daftar lolos:
+    • Metrik { -dexscreener } (likuiditas, volume, dll.)
+    • Metrik { -geckoterminal } (kapitalisasi pasar, FDV)
+    • Analisis keamanan { -rugcheck }
+    • Filter meta (usia token, dll.)
+
+    Kriteria yang dinonaktifkan dilewati sepenuhnya.
+hints-filtering-dexscreener-title = Filter { -dexscreener }
+hints-filtering-dexscreener-content =
+    Filter berdasarkan data pasar { -dexscreener }.
+
+    • **Likuiditas** — likuiditas USD minimum di pool
+    • **Volume 24h** — volume trading minimum
+    • **Transaksi** — ambang aktivitas (beli/jual)
+    • **Perubahan Harga** — filter volatilitas
+
+    Data { -dexscreener } diperbarui setiap beberapa menit.
+hints-filtering-geckoterminal-title = Filter { -geckoterminal }
+hints-filtering-geckoterminal-content =
+    Filter berdasarkan data pasar { -geckoterminal }.
+
+    • **Kapitalisasi Pasar** — kapitalisasi pasar minimum
+    • **FDV** — batas Fully Diluted Valuation
+    • **Rasio Cadangan** — indikator kesehatan pool
+
+    { -geckoterminal } sering memiliki data untuk token yang lebih baru.
+hints-filtering-rugcheck-title = Filter Keamanan
+hints-filtering-rugcheck-content =
+    Analisis keamanan dari { -rugcheck }.xyz.
+
+    • **Skor Risiko** — peringkat risiko keseluruhan (0-100)
+    • **Otoritas Mint** — apakah token baru dapat dicetak?
+    • **Otoritas Freeze** — apakah transfer dapat dibekukan?
+    • **Holder Teratas** — risiko konsentrasi
+
+    Skor risiko yang lebih tinggi menunjukkan lebih banyak potensi red flag.
+hints-filtering-meta-title = Filter Meta
+hints-filtering-meta-content =
+    Kriteria pemfilteran tambahan.
+
+    • **Usia Token** — waktu minimum sejak token dibuat
+    • **Usia Pool** — waktu minimum sejak pool dibuat
+    • **Punya Website** — wajibkan tautan sosial/website
+    • **Punya Sosial** — wajibkan { -twitter }/{ -telegram }
+
+    Ini membantu menyaring token yang sangat baru atau mencurigakan.
+
+## trader
+
+hints-trader-overview-title = Auto Trader
+hints-trader-overview-content =
+    Mesin trading otomatis yang memantau token dan mengeksekusi trade.
+
+    Komponen:
+    • **Monitor Entry** — mengawasi peluang beli
+    • **Monitor Exit** — mengelola jual dan take-profit
+    • **Monitor DCA** — menangani averaging posisi
+    • **Kontrol Risiko** — batas kerugian dan gerbang keamanan
+
+    Mulai/hentikan trading dari panel kontrol.
+hints-trader-entry-title = Monitor Entry
+hints-trader-entry-content =
+    Mengawasi token yang lolos filter untuk sinyal entry.
+
+    Pemeriksaan evaluasi entry:
+    • Token lolos pemfilteran saat ini
+    • Belum ada dalam posisi
+    • Tidak masuk daftar hitam
+    • Batas posisi belum terlampaui
+    • Kondisi strategi terpenuhi (jika dikonfigurasi)
+
+    Atur ukuran entry dan batas di Konfigurasi.
+hints-trader-exit-title = Monitor Exit
+hints-trader-exit-content =
+    Memantau posisi terbuka untuk sinyal exit.
+
+    Pemicu exit:
+    • **Take Profit** — target harga tercapai
+    • **Stop Loss** — kerugian maksimum terlampaui
+    • **Trailing Stop** — harga turun dari puncak
+    • **Exit Strategi** — kondisi kustom terpenuhi
+    • **Berbasis Waktu** — durasi hold maksimum
+
+    Atur ambang di Konfigurasi.
+
+## services
+
+hints-services-overview-title = Layanan Sistem
+hints-services-overview-content =
+    Layanan latar belakang yang menjalankan { -brand }.
+
+    Status layanan:
+    • **Berjalan** (hijau) — beroperasi normal
+    • **Memulai** (kuning) — sedang inisialisasi
+    • **Berhenti** (merah) — tidak berjalan
+    • **Error** (peringatan) — gagal, mungkin restart otomatis
+
+    Layanan memiliki dependensi dan dimulai secara berurutan.
+hints-services-health-title = Kesehatan Layanan
+hints-services-health-content =
+    Indikator kesehatan menunjukkan status layanan.
+
+    • **Uptime** — waktu sejak mulai terakhir
+    • **Tugas** — operasi latar belakang yang aktif
+    • **Error** — jumlah error terbaru
+    • **Metrik** — data performa (jika tersedia)
+
+    Layanan kritis memengaruhi kemampuan trading.
+
+## wallet
+
+hints-wallet-overview-title = Ringkasan Dompet
+hints-wallet-overview-content =
+    Status dompet Solana Anda yang terhubung.
+
+    Menampilkan:
+    • **Saldo SOL** — SOL native untuk gas dan trading
+    • **Kepemilikan Token** — token SPL beserta nilainya
+    • **Perubahan 24h** — perubahan nilai portofolio
+    • **Riwayat** — snapshot saldo dari waktu ke waktu
+
+    Saldo diperbarui setiap menit.
+hints-wallet-tokens-title = Saldo Token
+hints-wallet-tokens-content =
+    Token SPL yang dipegang di dompet Anda.
+
+    Menampilkan:
+    • Simbol dan nama token
+    • Jumlah yang dipegang
+    • Nilai saat ini dalam SOL/USD
+    • Harga dari pool atau data pasar
+
+    Akun token kosong ditutup secara otomatis, dan rent-nya kembali ke dompet.
+
+## wallets
+
+hints-wallets-main-title = Dompet Utama
+hints-wallets-main-content =
+    Dompet utama yang digunakan untuk semua operasi trading.
+
+    • **Auto-Trading** — trade entry/exit dieksekusi dari dompet ini
+    • **Tampilan Saldo** — ditampilkan di header dan dasbor
+    • **Kepemilikan Token** — token SPL yang dipegang dompet ini
+
+## config
+
+hints-config-overview-title = Konfigurasi
+hints-config-overview-content =
+    Pengaturan seluruh sistem untuk { -brand }.
+
+    Kategori:
+    • **Trader** — aturan entry/exit, ukuran posisi
+    • **Pemfilteran** — ambang filter token
+    • **Swap** — pengaturan rute dan slippage
+    • **RPC** — konfigurasi node
+    • **Layanan** — pengaturan layanan latar belakang
+
+    Perubahan berlaku langsung (hot reload).
+hints-config-telegram-title = Notifikasi { -telegram }
+hints-config-telegram-content =
+    { "*" }*Terima peringatan trading instan lewat { -telegram }**
+
+    Dapatkan notifikasi tentang trade, posisi, dan event penting langsung di { -telegram }.
+
+    { "*" }*Langkah Pengaturan:**
+
+    1. **Buat bot:**
+       • Buka { -telegram } dan kirim pesan ke @BotFather
+       • Kirim /newbot dan ikuti petunjuknya
+       • Salin token bot (bentuknya: 123456:ABC-DEF...)
+
+    2. **Dapatkan Chat ID Anda:**
+       • Kirim pesan ke @userinfobot atau @getidsbot
+       • Salin ID numerik yang dikembalikan
+
+    3. **Atur di { -brand }:**
+       • Aktifkan sakelar notifikasi
+       • Tempel token bot dan chat ID
+       • Klik "Uji Koneksi" untuk memverifikasi
+
+    { "*" }*Yang akan Anda terima:**
+    • Konfirmasi eksekusi trade
+    • Pembaruan posisi (entry/exit)
+    • Notifikasi error
+
+    { "*" }*Privasi:**
+    Pesan dikirim langsung dari { -brand } ke bot { -telegram } Anda — tanpa server pihak ketiga.
+hints-config-telegram-password-title = Kata Sandi Autentikasi Bot
+hints-config-telegram-password-content =
+    { "*" }*Amankan bot { -telegram } Anda dengan autentikasi kata sandi**
+
+    Saat Anda berinteraksi dengan bot { -brand } { -telegram } Anda, Anda perlu mengautentikasi dengan kata sandi ini sebelum menjalankan perintah sensitif.
+
+    { "*" }*Mengapa mengatur kata sandi?**
+    • Mencegah pengguna tidak sah mengendalikan bot Anda
+    • Diperlukan untuk menjalankan perintah trading lewat { -telegram }
+    • Minimal 8 karakter
+
+    { "*" }*Cara kerja:**
+    1. Atur kata sandi di sini pada dasbor
+    2. Saat Anda mengirim perintah trading ke bot, bot akan meminta autentikasi
+    3. Masukkan kata sandi untuk memverifikasi identitas Anda
+    4. Opsional aktifkan 2FA untuk keamanan tambahan
+
+    { "*" }*Catatan:** Kata sandi disimpan sebagai hash SHA256 yang aman — kami tidak pernah menyimpan teks aslinya.
+hints-config-telegram-totp-title = Autentikasi Dua Faktor (2FA)
+hints-config-telegram-totp-content =
+    { "*" }*Tambahkan lapisan keamanan ekstra dengan TOTP 2FA**
+
+    Autentikasi dua faktor menggunakan kata sandi sekali pakai berbasis waktu (TOTP) dari aplikasi seperti Google Authenticator, Authy, atau 1Password.
+
+    { "*" }*Mengapa mengaktifkan 2FA?**
+    • Meskipun seseorang mengetahui kata sandi Anda, mereka tidak dapat mengakses bot tanpa kode
+    • Kode 6 digit berganti setiap 30 detik
+    • Berfungsi offline setelah diatur
+
+    { "*" }*Proses pengaturan:**
+    1. Klik "Aktifkan 2FA" dan masukkan kata sandi Anda
+    2. Pindai kode QR dengan aplikasi autentikator Anda
+    3. Masukkan kode 6 digit untuk memverifikasi pengaturan
+
+    { "*" }*Aplikasi yang kompatibel:**
+    • Google Authenticator
+    • Authy
+    • 1Password
+    • Microsoft Authenticator
+    • Aplikasi apa pun yang kompatibel dengan TOTP
+
+    { "*" }*Penting:** Simpan secret key Anda di tempat yang aman. Jika Anda kehilangan akses ke aplikasi autentikator, Anda harus menonaktifkan 2FA dari dasbor ini.
+
+## token_details
+
+hints-token-details-chart-title = Grafik Harga (OHLCV)
+hints-token-details-chart-content =
+    { "*" }*Penting:** Grafik ini menampilkan **data OHLCV dari cache** untuk evaluasi strategi, *bukan* harga eksekusi langsung.
+
+    { "*" }*Mengapa Data Cache?**
+    • **Tujuan:** Digunakan oleh strategi otomatis dan indikator (mis., RSI, MA).
+    • **Kesegaran:** Pembaruan bergantung pada prioritas token (Posisi terbuka = pembaruan lebih cepat).
+    • **Sumber:** Diagregasi dari { -dexscreener }/{ -geckoterminal }, bukan RPC on-chain langsung.
+
+    { "*" }*Realitas Harga DEX:**
+    Di DeFi, token diperdagangkan di **banyak pool** (Raydium, Orca, Meteora). Setiap pool memiliki harga unik berdasarkan kedalaman likuiditas dan trade terbaru.
+    • **Harga Grafik:** Rata-rata/agregat di berbagai pasar.
+    • **Harga Swap:** Kurs spesifik yang Anda dapat dari rute terbaik pada saat trade.
+
+    { "*" }Perkirakan selisih kecil antara grafik ini dan harga eksekusi akhir Anda.*
+
+    { "*" }*Status:** "Menunggu data" berarti worker latar belakang sedang mengambil candle terbaru.
+hints-token-details-token-info-title = Informasi Token
+hints-token-details-token-info-content =
+    Metadata token dasar dari sumber on-chain dan pasar.
+
+        • **Mint** — alamat token unik di Solana (klik untuk menyalin)
+        • **Desimal** — presisi token (biasanya 6-9)
+        • **Usia** — waktu sejak pool/token utama dibuat
+        • **DEX** — tempat trading utama token ini
+        • **Holder** — dompet unik yang memegang token
+        • **Top 10 Hold** — % yang dipegang 10 dompet teratas
+
+        Jumlah holder yang lebih banyak dan konsentrasi yang lebih rendah umumnya menandakan distribusi yang lebih sehat.
+hints-token-details-liquidity-title = Likuiditas & Data Pasar
+hints-token-details-liquidity-content =
+    Metrik pasar dari pool SOL dengan likuiditas tertinggi.
+
+        • **FDV** — harga × total suplai (harga agregator)
+        • **Likuiditas** — nilai USD cadangan pool
+        • **Pool SOL** / **Pool Token** — cadangan langsung yang menentukan harga pool
+
+        { "*" }*Mengapa penting:**
+        • Likuiditas lebih dalam = slippage lebih rendah
+        • Pool dangkal dapat bergerak karena trade kecil
+        • Cadangan pool langsung menentukan harga eksekusi swap
+
+        Data diperbarui berkala dari { -dexscreener }/{ -geckoterminal } ditambah pembacaan pool on-chain.
+hints-token-details-market-pulse-title = Denyut Pasar
+hints-token-details-market-pulse-content =
+    Pergerakan harga dan volume trading USD berbagi timeline **5M / 1H / 6H / 24H** yang sama sehingga momentum dan partisipasi dapat dibandingkan langsung.
+
+    { "*" }*Interpretasi:**
+    • **Harga** — persentase perubahan dari agregator, bukan harga eksekusi pool langsung.
+    • **Volume Tinggi** — minat lebih kuat, penemuan harga lebih efisien, dan exit lebih mudah.
+    • **Volume Rendah** — slippage lebih besar, spread lebih lebar, dan exit besar lebih sulit.
+    • **Volume Tinggi + Likuiditas Rendah** — volatilitas dan risiko eksekusi meningkat.
+
+    Data pasar diagregasi dari DEX utama lewat { -dexscreener }/{ -geckoterminal }, sehingga perubahan harga dapat berbeda dari harga pool on-chain saat ini.
+hints-token-details-activity-title = Aktivitas Transaksi (Jumlah)
+hints-token-details-activity-content =
+    Menganalisis **jumlah trade** (beli vs. jual) di berbagai timeframe. Ini mengungkap niat trader terlepas dari ukuran trade.
+
+    { "*" }*Rincian Metrik:**
+    • **Timeframe:** Jendela 5M, 1H, 6H, 24H.
+    • **Bar:** Rasio visual jumlah Beli (Hijau) vs. jumlah Jual (Merah).
+    • **Rate:** Trade per menit (mis., "12.5/m"). Rate lebih tinggi = aktivitas viral.
+    • **Jumlah:** Jumlah pasti beli/jual dan persentasenya.
+
+    { "*" }*Metrik ringkasan:**
+    • **Beli % 24H:** >50% bullish (lebih banyak pembeli), { "<" }50% bearish (lebih banyak penjual).
+    • **Net Flow:** Total beli dikurangi jual. Positif = Akumulasi.
+    • **Lonjakan 5M:** Seberapa lebih cepat trading *saat ini* dibanding rata-rata 1H.
+      • **>1.0x:** Minat meningkat.
+      • **>3.0x:** Breakout viral atau kepanikan.
+      • **{ "<" }1.0x:** Mendingin.
+
+    { "*" }*Tips Strategi:** "Beli %" tinggi dengan "Faktor Lonjakan" tinggi sering menandakan entry breakout yang kuat.
+hints-token-details-security-title = Analisis Keamanan
+hints-token-details-security-content =
+    Penilaian risiko dari { -rugcheck }.xyz dan analisis on-chain.
+
+    { "*" }*Skor Keamanan (0-100):**
+    Skor yang lebih tinggi menunjukkan token lebih aman. Faktornya meliputi:
+    • Izin otoritas (mint/freeze)
+    • Konsentrasi holder
+    • Status kunci LP
+    • Pola risiko yang dikenal
+
+    { "*" }*Indikator Risiko Utama:**
+    • **Otoritas Mint** — dapat membuat token baru (risiko inflasi)
+    • **Otoritas Freeze** — dapat membekukan akun token
+    • **% Holder Teratas** — risiko konsentrasi
+    • **Penyedia LP** — jumlah penyedia likuiditas
+
+    Selalu verifikasi keamanan sebelum trading dalam jumlah besar.
+hints-token-details-pools-title = Pool Likuiditas
+hints-token-details-pools-content =
+    Semua pool likuiditas yang ditemukan untuk token ini.
+
+    { "*" }*Mengapa banyak pool penting:**
+    • Setiap pool memiliki likuiditas dan harga berbeda
+    • Router swap mencari rute terbaik di antara pool
+    • Harga dapat berbeda 1-5% antar pool
+
+    { "*" }*Informasi Pool:**
+    • **DEX** — bursa yang menaungi pool
+    • **Likuiditas** — nilai USD cadangan pool
+    • **Volume** — aktivitas trading terbaru
+    • **Harga** — harga pool saat ini
+
+    Pool Service menghitung harga dari pair SOL dengan likuiditas tertinggi.
+
+## ui
+
+hints-ui-featured-title = Unggulan
+hints-ui-featured-content =
+    Token yang di-boost lebih dulu, lalu proyek trending dari { -jupiter } dan { -dexscreener }.
+
+    { "*" }*Yang akan Anda lihat:**
+    • Token yang di-boost — tim mereka membayar untuk promosi — disematkan di depan, ditandai emas
+    • Token trending dari papan penemuan setelahnya
+    • Klik token mana pun untuk membuka detail lengkapnya
+
+    { "*" }*Mem-boost token:**
+    Boost membeli visibilitas, bukan rekomendasi. Baris yang di-boost ditandai emas di mana pun
+    muncul, termasuk di tabel token Anda, sehingga Anda selalu tahu mana yang mana. Boost token di
+    { "*" }*screenerbot.io/boost**.
+
+    { "*" }*Menonaktifkan baris ini:**
+    Sembunyikan lewat **Pengaturan → Antarmuka → Tampilkan Baris Unggulan**. Aksi di header tetap
+    membuka tampilan Unggulan lengkap.
+
+## Hint popover chrome (ui/hint_popover.js)
+
+hints-trigger =
+    .aria-label = Bantuan: { $title }
+hints-popover-close =
+    .aria-label = Tutup
+hints-popover-learn-more = Pelajari lebih lanjut
+hints-popover-dismiss = Jangan tampilkan lagi

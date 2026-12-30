@@ -1,0 +1,466 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* The tab rows of the dashboard: the tab tokens shared by the main navigation row
+   (`header_responsive.css`) and the page sub-tab row, the sub-tab row itself, the
+   in-page and dialog tab rows, and the tab scroll strip every one of them and the
+   ticker scroll in. Keyboard focus inside a strip is drawn
+   inset by the focus ring owner in `foundation.css`.
+
+   Both rows mark the selected tab one way: the label in `--tab-bar-text-active` and a
+   solid `--tab-indicator-size` bar along the tab's bottom edge. No state changes a tab's
+   geometry, so widths never move between idle, hover, selected and focused. */
+
+:root {
+  --tab-row-height: 36px;
+  --tab-font-size: 13px;
+  /* The row's padding is the shell gutter minus this, so the first label of every row
+     starts on the brand mark's edge. */
+  --tab-pad-inline: min(12px, var(--shell-inline-padding));
+  --tab-indicator-size: 2px;
+  --tab-bar-text-color: var(--text-secondary);
+  --tab-bar-text-active: var(--primary-color);
+  --tab-bar-active-border: var(--primary-color);
+  --tab-bar-border-color: var(--border-color);
+  /* The main row keeps its own band; the sub-row sits on the page surface it heads. */
+  --tab-bar-bg-primary: var(--bg-secondary);
+  --tab-bar-bg-secondary: var(--bg-primary);
+}
+
+/* ============================================================================
+   Sub-tab row
+   ============================================================================ */
+
+.sub-tabs-container {
+  position: relative;
+  display: none; /* Shown by TabBar while a page owns the row */
+  box-sizing: border-box;
+  height: var(--tab-row-height);
+  padding: 0 calc(var(--shell-inline-padding) - var(--tab-pad-inline));
+  gap: 0;
+  border-bottom: 1px solid var(--tab-bar-border-color);
+  background: var(--tab-bar-bg-secondary);
+}
+
+.sub-tabs-container[data-ui="tab-bar"] {
+  display: flex;
+}
+
+.sub-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--tab-pad-inline);
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--tab-bar-text-color);
+  font-family: inherit;
+  font-size: var(--tab-font-size);
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: color var(--transition-fast);
+}
+
+.sub-tab:hover {
+  color: var(--text-primary);
+}
+
+/* The selected tab keeps the idle weight: a heavier label is wider and would shift
+   every tab after it on each switch. Colour and the bar are the whole state. */
+.sub-tab.active {
+  color: var(--tab-bar-text-active);
+}
+
+.sub-tab.active::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: var(--tab-indicator-size);
+  background: var(--tab-bar-active-border);
+  pointer-events: none;
+}
+
+/* A count after a tab's label (open holdings, decisions). */
+.sub-tab-count {
+  margin-inline-start: 6px;
+  font-family: var(--font-data);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+/* ============================================================================
+   In-page tab row
+   ============================================================================ */
+
+/* A panel's own tabs (the Copy Trading workspace) in the sub-tab shape, inside a tab
+   scroll strip: the first label starts on the panel's edge, and the strip scrolls the
+   row when it does not fit. */
+.tab-row {
+  display: flex;
+  box-sizing: border-box;
+  height: var(--tab-row-height);
+  border-bottom: 1px solid var(--tab-bar-border-color);
+}
+
+.tab-row > .sub-tab:first-child {
+  padding-inline-start: 0;
+}
+
+/* An in-page tab row that carries content after its tabs (the search dialog's kinds
+   hint). The bar draws the row and its rule; the tab scroll strip inside takes only the
+   room its tabs need and scrolls them when that room runs out, so the trailing content
+   stays pinned to the end edge. */
+.tab-row-bar {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--tab-row-height);
+  border-bottom: 1px solid var(--tab-bar-border-color);
+}
+
+.tab-row-bar > .tab-scroll-wrapper {
+  flex: 0 1 auto;
+  align-self: stretch;
+}
+
+.tab-row-bar .tab-row {
+  height: 100%;
+  border-bottom: none;
+}
+
+/* ============================================================================
+   Dialog tab row
+   ============================================================================ */
+
+/* The tab row of the details dialogs (`ui/dialog_tab_bar.js`): a tab scroll strip of
+   glyph-and-label tabs at the dialog sizes, with optional trailing actions. A tab is as
+   wide as its glyph, label and count, with no minimum width, so a short label carries
+   no trailing gap. */
+.details-tab-row {
+  --tab-scroll-bg: var(--bg-primary);
+
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 44px;
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border-color);
+  flex: 0 0 auto;
+}
+
+.details-tab-row > .tab-scroll-wrapper {
+  flex: 1 1 auto;
+}
+
+.details-tab-list {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 0 20px;
+}
+
+.details-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 14px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--text-secondary);
+  cursor: pointer;
+  flex: 0 0 auto;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: color var(--transition-fast);
+}
+
+.details-tab i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 16px;
+  block-size: 16px;
+  color: currentcolor;
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0.68;
+  transition: opacity var(--transition-fast);
+}
+
+.details-tab:hover {
+  color: var(--text-primary);
+}
+
+.details-tab:hover i,
+.details-tab.active i {
+  opacity: 1;
+}
+
+.details-tab.active {
+  color: var(--primary-color);
+}
+
+/* The dialog bar is a step heavier than the page rows' bar, at the dialog's taller tab. */
+.details-tab.active::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--tab-bar-active-border);
+  pointer-events: none;
+}
+
+.details-tab-badge {
+  min-width: 1ch;
+  margin-inline-start: 1px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.details-tab.active .details-tab-badge {
+  color: currentcolor;
+}
+
+.details-tab-actions {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  background: var(--bg-primary);
+  border-inline-start: 1px solid var(--border-color);
+  flex: 0 0 auto;
+}
+
+@media (width <= 768px) {
+  .details-tab-list {
+    padding: 0 12px;
+  }
+
+  .details-tab {
+    padding: 0 12px;
+  }
+
+  .details-tab-actions {
+    padding: 0 12px;
+  }
+}
+
+@media (width <= 425px) {
+  .details-tab-list {
+    padding: 0 8px;
+  }
+
+  .details-tab {
+    gap: 5px;
+    padding: 0 10px;
+    font-size: 0.7rem;
+  }
+
+  .details-tab i {
+    display: none;
+  }
+
+  .details-tab-actions {
+    padding: 0 8px;
+  }
+}
+
+/* While the router loads a page that has a sub-tab row, the row's slot keeps its height,
+   surface and rule, so the row does not blink between two pages that both have one. */
+.tab-scroll-wrapper.is-reserved {
+  box-sizing: border-box;
+  height: var(--tab-row-height);
+  border-bottom: 1px solid var(--tab-bar-border-color);
+  background: var(--tab-bar-bg-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sub-tab,
+  .details-tab,
+  .tab-scroll-wrapper::before,
+  .tab-scroll-wrapper::after,
+  .tab-scroll-btn {
+    transition: none;
+  }
+}
+
+/* stylelint-disable-next-line media-feature-name-value-no-unknown */
+@media (prefers-contrast: high) {
+  .nav-tabs > a,
+  .nav-more-toggle,
+  .sub-tab {
+    border: 1px solid currentcolor;
+  }
+
+  .nav-tabs > a.active,
+  .nav-more-toggle.active,
+  .sub-tab.active {
+    background: var(--tab-bar-text-active);
+    color: var(--tab-bar-bg-primary);
+    border-color: currentcolor;
+  }
+
+  .details-tab {
+    border: 1px solid currentcolor;
+  }
+
+  .details-tab.active {
+    background: transparent;
+    color: var(--tab-bar-text-active);
+    border-color: currentcolor;
+  }
+}
+
+/* ============================================================================
+   Print Styles
+   ============================================================================ */
+
+@media print {
+  .nav-tabs,
+  .sub-tabs-container,
+  .details-tab-row {
+    display: none;
+  }
+}
+
+/* ============================================================================
+   Tab scroll strip - one row of tabs that scrolls sideways when it does not fit
+   ============================================================================ */
+
+/* Shared by the main navigation row and the sub-tab row (`attachTabScrollStrip` in
+   tab_bar.js). The wrapper holds the scrolling `.tab-scroll-area` and two page
+   buttons; `can-scroll-start` / `can-scroll-end` on the wrapper show the edge fade and
+   the button on each side that still has tabs out of view. The fade is painted in the
+   row's own surface colour, `--tab-scroll-bg` (the sub-tab surface by default), so it
+   reads as the row running on. */
+.tab-scroll-wrapper {
+  --tab-scroll-fade: 40px;
+
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.tab-scroll-area {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: auto hidden;
+  /* A tab scrolled into view stops clear of the edge fade and its page button. */
+  scroll-padding-inline: var(--tab-scroll-fade);
+  -webkit-overflow-scrolling: touch;
+}
+
+.tab-scroll-wrapper::before,
+.tab-scroll-wrapper::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  z-index: 1;
+  width: var(--tab-scroll-fade);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-base);
+}
+
+.tab-scroll-wrapper::before {
+  inset-inline-start: 0;
+  background: linear-gradient(
+    var(--to-inline-end),
+    var(--tab-scroll-bg, var(--tab-bar-bg-secondary)) 35%,
+    transparent
+  );
+}
+
+.tab-scroll-wrapper::after {
+  inset-inline-end: 0;
+  background: linear-gradient(
+    var(--to-inline-start),
+    var(--tab-scroll-bg, var(--tab-bar-bg-secondary)) 35%,
+    transparent
+  );
+}
+
+.tab-scroll-wrapper.can-scroll-start::before,
+.tab-scroll-wrapper.can-scroll-end::after {
+  opacity: 1;
+}
+
+/* A bare chevron over the fade: glyph colour is its only styling. Hidden (not just
+   transparent) while its side has nothing to reveal, so it never takes focus or clicks. */
+.tab-scroll-btn {
+  position: absolute;
+  inset-block: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--transition-base),
+    color var(--transition-fast),
+    visibility 0s linear var(--transition-base);
+}
+
+.tab-scroll-btn:hover {
+  color: var(--text-primary);
+}
+
+.tab-scroll-btn--start {
+  inset-inline-start: 0;
+}
+
+.tab-scroll-btn--end {
+  inset-inline-end: 0;
+}
+
+.tab-scroll-wrapper.can-scroll-start .tab-scroll-btn--start,
+.tab-scroll-wrapper.can-scroll-end .tab-scroll-btn--end {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--transition-base),
+    color var(--transition-fast),
+    visibility 0s;
+}
+
+/* A strip whose row lays out its own overflow (the main navigation's More layout,
+   `ui/nav_more_menu.js`) is folded: it never scrolls, shows no fade or page button, and
+   lets a menu opened from the row drop below it. */
+.tab-scroll-wrapper.is-folded,
+.tab-scroll-wrapper.is-folded > .tab-scroll-area {
+  overflow: visible;
+}
+
+.tab-scroll-wrapper.is-folded::before,
+.tab-scroll-wrapper.is-folded::after,
+.tab-scroll-wrapper.is-folded > .tab-scroll-btn {
+  display: none;
+}

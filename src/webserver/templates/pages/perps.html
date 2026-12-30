@@ -1,0 +1,172 @@
+<!-- Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+     SPDX-License-Identifier: BUSL-1.1
+
+     Perps copy trading page - toolbar, copy tasks, open positions and recent fills, with the task editor, trading mode and API wallet dialogs. -->
+
+<div class="copy-page perps-page" id="perps-page">
+  <div class="page-toolbar">
+    <div class="table-toolbar-summary" id="perps-summary" aria-live="polite"></div>
+    <div class="page-toolbar-actions">
+      <button class="btn btn-ghost btn-sm" id="perps-refresh" type="button">
+        <i class="icon-refresh-cw" aria-hidden="true"></i>
+        <span data-l10n-id="common-action-refresh"></span>
+      </button>
+      <button class="btn btn-ghost btn-sm" id="perps-wallet-open" type="button">
+        <i class="icon-key-round" aria-hidden="true"></i>
+        <span data-l10n-id="perps-toolbar-wallet"></span>
+      </button>
+      <button class="btn btn-primary btn-sm" id="perps-add" type="button">
+        <i class="icon-plus" aria-hidden="true"></i>
+        <span data-l10n-id="perps-toolbar-add"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="page-notices" id="perps-notices" aria-live="polite" hidden></div>
+
+  <section class="perps-section" aria-labelledby="perps-tasks-title">
+    <h2 class="perps-section-title" id="perps-tasks-title" data-l10n-id="perps-tasks-title"></h2>
+    <div id="perps-tasks"></div>
+  </section>
+
+  <section class="perps-section" aria-labelledby="perps-positions-title">
+    <h2 class="perps-section-title" id="perps-positions-title" data-l10n-id="perps-positions-title"></h2>
+    <div id="perps-positions"></div>
+  </section>
+
+  <section class="perps-section" aria-labelledby="perps-fills-title">
+    <h2 class="perps-section-title" id="perps-fills-title" data-l10n-id="perps-fills-title"></h2>
+    <div id="perps-fills"></div>
+  </section>
+
+  <!-- Task editor: the eight settings of a copy task. -->
+  <div class="modal-overlay copy-dialog" id="perps-editor" hidden>
+    <div class="modal-dialog copy-settings-panel" role="dialog" aria-modal="true" aria-labelledby="perps-editor-title">
+      <div class="modal-header">
+        <div class="copy-dialog-title">
+          <h2 id="perps-editor-title"></h2>
+          <span data-l10n-id="perps-editor-sub"></span>
+        </div>
+        <button class="modal-close" type="button" data-dialog-close data-l10n-id="perps-dialog-close">
+          <i class="icon-x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="copy-fields">
+          <label class="copy-field">
+            <span data-l10n-id="perps-field-name"></span>
+            <input type="text" data-field="name" maxlength="60" autocomplete="off" />
+          </label>
+          <label class="copy-field">
+            <span data-l10n-id="perps-field-address"></span>
+            <input type="text" data-field="address" maxlength="42" autocomplete="off" spellcheck="false" />
+            <small data-l10n-id="perps-field-address-hint"></small>
+          </label>
+          <label class="copy-field">
+            <span data-l10n-id="perps-field-coins"></span>
+            <input type="text" data-field="coins" autocomplete="off" spellcheck="false" />
+            <small data-l10n-id="perps-field-coins-hint"></small>
+          </label>
+          <label class="copy-field">
+            <span data-l10n-id="perps-field-margin"></span>
+            <span class="copy-number-row">
+              <input type="number" data-field="margin_per_trade_usdc" min="10" max="100000" step="1" required />
+              <span class="input-unit" data-l10n-id="perps-unit-usdc"></span>
+            </span>
+          </label>
+          <label class="copy-field">
+            <span data-l10n-id="perps-field-leverage"></span>
+            <span class="copy-number-row">
+              <input type="number" data-field="max_leverage" min="1" max="20" step="1" required />
+              <span class="input-unit" data-l10n-id="perps-unit-leverage"></span>
+            </span>
+          </label>
+          <label class="copy-field">
+            <span data-l10n-id="perps-field-min-size"></span>
+            <span class="copy-number-row">
+              <input type="number" data-field="min_source_notional_usdc" min="1" max="1000000" step="1" required />
+              <span class="input-unit" data-l10n-id="perps-unit-usdc"></span>
+            </span>
+            <small data-l10n-id="perps-field-min-size-hint"></small>
+          </label>
+          <label class="copy-field">
+            <span data-l10n-id="perps-field-slippage"></span>
+            <span class="copy-number-row">
+              <input type="number" data-field="slippage_pct" min="0.01" max="5" step="0.01" required />
+              <span class="input-unit">%</span>
+            </span>
+          </label>
+          <label class="copy-field">
+            <span data-l10n-id="perps-field-close-slippage"></span>
+            <span class="copy-number-row">
+              <input type="number" data-field="close_slippage_pct" min="0.01" max="10" step="0.01" required />
+              <span class="input-unit">%</span>
+            </span>
+          </label>
+        </div>
+      </div>
+      <div class="copy-dialog-footer">
+        <small class="copy-dialog-error" id="perps-editor-error" aria-live="polite"></small>
+        <button class="btn btn-secondary" type="button" data-dialog-close data-l10n-id="common-action-cancel"></button>
+        <button class="btn btn-primary" type="button" id="perps-editor-save" data-l10n-id="common-action-save"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trading mode: the body is painted when the dialog opens, so that the phrase field
+       only exists when nothing stands against arming the task. -->
+  <div class="modal-overlay copy-dialog" id="perps-mode" hidden>
+    <div class="modal-dialog copy-arm-panel" role="dialog" aria-modal="true" aria-labelledby="perps-mode-title">
+      <div class="modal-header">
+        <div class="copy-dialog-title">
+          <h2 id="perps-mode-title" data-l10n-id="perps-mode-title"></h2>
+          <span id="perps-mode-sub"></span>
+        </div>
+        <button class="modal-close" type="button" data-dialog-close data-l10n-id="perps-dialog-close">
+          <i class="icon-x"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="perps-mode-body"></div>
+      <div class="copy-dialog-footer">
+        <small class="copy-dialog-error" id="perps-mode-error" aria-live="polite"></small>
+        <button class="btn btn-secondary" type="button" data-dialog-close data-l10n-id="common-action-cancel"></button>
+        <button class="btn btn-danger" type="button" id="perps-mode-save" disabled></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API wallet: the key is typed once, sent once, and never written back into the page. -->
+  <div class="modal-overlay copy-dialog" id="perps-wallet" hidden>
+    <div class="modal-dialog copy-profile-panel" role="dialog" aria-modal="true" aria-labelledby="perps-wallet-title">
+      <div class="modal-header">
+        <div class="copy-dialog-title">
+          <h2 id="perps-wallet-title" data-l10n-id="perps-wallet-title"></h2>
+          <span data-l10n-id="perps-wallet-sub"></span>
+        </div>
+        <button class="modal-close" type="button" data-dialog-close data-l10n-id="perps-dialog-close">
+          <i class="icon-x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="copy-note" id="perps-wallet-state"></p>
+        <div class="notice" data-variant="warning" role="note" id="perps-wallet-locked" hidden>
+          <div class="notice-heading">
+            <i class="notice-icon icon-triangle-alert" aria-hidden="true"></i>
+            <span class="notice-message" data-l10n-id="perps-wallet-locked"></span>
+          </div>
+        </div>
+        <label class="copy-field">
+          <span data-l10n-id="perps-wallet-key-label"></span>
+          <input id="perps-wallet-key" type="password" autocomplete="new-password" spellcheck="false" />
+          <small data-l10n-id="perps-wallet-key-hint"></small>
+        </label>
+      </div>
+      <div class="copy-dialog-footer">
+        <small class="copy-dialog-error" id="perps-wallet-error" aria-live="polite"></small>
+        <button class="btn btn-ghost copy-danger-action" type="button" id="perps-wallet-remove" data-l10n-id="perps-wallet-remove" hidden></button>
+        <button class="btn btn-secondary" type="button" data-dialog-close data-l10n-id="common-action-cancel"></button>
+        <button class="btn btn-primary" type="button" id="perps-wallet-save" data-l10n-id="common-action-save"></button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,390 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* A pager with nothing to page carries `hidden` (both pagination modules set it when
+   the table has no rows), so the empty state keeps the whole body. The bar's own
+   `display: flex` would otherwise outrank the attribute. */
+.dt-client-pagination-bar[hidden],
+.dt-server-pagination-bar[hidden] {
+  display: none;
+}
+
+/* ==================== Client Pagination Bar ==================== */
+
+.dt-client-pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 16px;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  font-size: 0.8125rem;
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  flex-shrink: 0;
+}
+
+.dt-client-pagination-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.dt-client-pagination-range strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.dt-client-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dt-client-pagination-pages {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 4px;
+}
+
+.dt-client-pagination-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.dt-client-pagination-btn:hover:not(:disabled) {
+  background: var(--bg-card-hover);
+  border-color: var(--text-secondary);
+  color: var(--text-primary);
+}
+
+.dt-client-pagination-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dt-client-pagination-btn.active {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: var(--bg-primary);
+  font-weight: 600;
+}
+
+.dt-client-pagination-btn.active:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.dt-client-pagination-first,
+.dt-client-pagination-prev,
+.dt-client-pagination-next,
+.dt-client-pagination-last {
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.dt-client-pagination-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  user-select: none;
+}
+
+.dt-client-pagination-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.dt-client-pagination-size__label {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+
+.dt-client-pagination-size__select {
+  padding-block: 4px;
+  padding-inline: 8px 24px;
+  height: 28px;
+  /* background-color (not the `background` shorthand) so the global select arrow survives. */
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-family: inherit;
+  cursor: pointer;
+  /* Arrow inherited from global `select {}` (form_controls.css). */
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.dt-client-pagination-size__select:hover {
+  border-color: var(--text-secondary);
+}
+
+.dt-client-pagination-size__select:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px rgb(88 166 255 / 0.2);
+}
+
+/* Responsive adjustments for pagination bar */
+@media (width <= 768px) {
+  .dt-client-pagination-bar {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 8px 12px;
+  }
+
+  .dt-client-pagination-info {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .dt-client-pagination-controls {
+    order: 1;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .dt-client-pagination-size {
+    order: 2;
+  }
+
+  .dt-client-pagination-btn {
+    min-width: 36px;
+    height: 36px;
+  }
+
+  .dt-client-pagination-size__select {
+    height: 36px;
+    padding-block: 6px;
+    padding-inline: 10px 28px;
+  }
+}
+
+@media (width <= 480px) {
+  .dt-client-pagination-pages {
+    display: none;
+  }
+
+  .dt-client-pagination-bar {
+    justify-content: center;
+  }
+}
+
+/* ==================== Server Pagination Bar (Pages Mode) ==================== */
+
+.dt-server-pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 16px;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  font-size: 0.8125rem;
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  flex-shrink: 0;
+}
+
+.dt-server-pagination-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.dt-server-pagination-range strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.dt-server-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dt-server-pagination-pages {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 4px;
+}
+
+.dt-server-pagination-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.dt-server-pagination-btn:hover:not(:disabled) {
+  background: var(--bg-card-hover);
+  border-color: var(--text-secondary);
+  color: var(--text-primary);
+}
+
+.dt-server-pagination-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dt-server-pagination-btn.active {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: var(--bg-primary);
+  font-weight: 600;
+}
+
+.dt-server-pagination-btn.active:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.dt-server-pagination-first,
+.dt-server-pagination-prev,
+.dt-server-pagination-next,
+.dt-server-pagination-last {
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.dt-server-pagination-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  user-select: none;
+}
+
+.dt-server-pagination-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.dt-server-pagination-size__label {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+
+.dt-server-pagination-size__select {
+  padding-block: 4px;
+  padding-inline: 8px 24px;
+  height: 28px;
+  /* background-color (not the `background` shorthand) so the global select arrow survives. */
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-family: inherit;
+  cursor: pointer;
+  /* Arrow inherited from global `select {}` (form_controls.css). */
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.dt-server-pagination-size__select:hover {
+  border-color: var(--text-secondary);
+}
+
+.dt-server-pagination-size__select:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px rgb(88 166 255 / 0.2);
+}
+
+/* Responsive adjustments for server pagination bar */
+@media (width <= 768px) {
+  .dt-server-pagination-bar {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 8px 12px;
+  }
+
+  .dt-server-pagination-info {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .dt-server-pagination-controls {
+    order: 1;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .dt-server-pagination-size {
+    order: 2;
+  }
+
+  .dt-server-pagination-btn {
+    min-width: 36px;
+    height: 36px;
+  }
+
+  .dt-server-pagination-size__select {
+    height: 36px;
+    padding-block: 6px;
+    padding-inline: 10px 28px;
+  }
+}
+
+@media (width <= 480px) {
+  .dt-server-pagination-pages {
+    display: none;
+  }
+
+  .dt-server-pagination-bar {
+    justify-content: center;
+  }
+}

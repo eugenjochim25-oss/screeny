@@ -1,0 +1,45 @@
+{
+  "type": "module",
+  "engines": {
+    "node": ">=24.8.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@fluent/syntax": "^0.19.0",
+    "eslint": "^10.11.0",
+    "eslint-visitor-keys": "^5.0.1",
+    "espree": "^11.2.0",
+    "html-validate": "^11.16.1",
+    "playwright": "^1.63.0",
+    "postcss": "^8.5.28",
+    "prettier": "^3.9.9",
+    "prettier-plugin-sh": "^0.20.2",
+    "prettier-plugin-toml": "^3.0.2",
+    "stylelint": "^17.15.0",
+    "stylelint-config-standard": "^40.0.0"
+  },
+  "scripts": {
+    "lint:js": "eslint 'src/webserver/templates/**/*.js' 'tools/lib/**/*.mjs' 'tools/tests/**/*.mjs'",
+    "lint:css": "stylelint 'src/webserver/templates/**/*.css'",
+    "lint:html": "html-validate 'src/webserver/templates/**/*.html'",
+    "lint:ui-contract": "node tools/dashboard-ui-audit.mjs",
+    "lint:i18n": "node tools/i18n/audit.mjs",
+    "lint:headers": "node tools/header_check.mjs",
+    "test:js": "node --test --test-concurrency=4 tools/tests/*.test.mjs",
+    "test:dashboard": "node --test tools/tests/dashboard_stability.test.mjs",
+    "record:dashboard": "node tools/record_dashboard_fixtures.mjs",
+    "lint": "npm run lint:js && npm run lint:css && npm run lint:html && npm run lint:ui-contract && npm run lint:i18n && npm run lint:headers",
+    "format:js": "prettier --write 'src/webserver/templates/**/*.js'",
+    "format:css": "prettier --write 'src/webserver/templates/**/*.css'",
+    "format:html": "prettier --write 'src/webserver/templates/**/*.html'",
+    "format:json": "prettier --write '**/*.json' --ignore-path .gitignore",
+    "format:md": "prettier --write '**/*.md' --ignore-path .gitignore",
+    "format:toml": "prettier --write '**/*.toml' --ignore-path .gitignore",
+    "format:sh": "prettier --write 'scripts/**/*.sh'",
+    "format:rust": "cargo fmt --all",
+    "format:frontend": "npm run format:js && npm run format:css && npm run format:html",
+    "format:docs": "npm run format:json && npm run format:md && npm run format:toml",
+    "format": "npm run format:frontend && npm run format:docs && npm run format:sh && npm run format:rust",
+    "check": "npm run lint && npm run test:js"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "fills": [
+    {
+      "id": 32,
+      "task_id": 1,
+      "position_id": 12,
+      "coin": "SOL",
+      "side": "sell",
+      "size": 0.5,
+      "price": 138.2,
+      "fee_usdc": 0.0242,
+      "realized_pnl_usdc": 0,
+      "reduce_only": false,
+      "cloid": "0x00000000000000000000000000000032",
+      "oid": 987654322,
+      "mode": "paper",
+      "at_ms": 1796949900000
+    },
+    {
+      "id": 31,
+      "task_id": 1,
+      "position_id": 11,
+      "coin": "BTC",
+      "side": "buy",
+      "size": 0.0012,
+      "price": 91250.5,
+      "fee_usdc": 0.0383,
+      "realized_pnl_usdc": 0,
+      "reduce_only": false,
+      "cloid": "0x00000000000000000000000000000031",
+      "oid": 987654321,
+      "mode": "paper",
+      "at_ms": 1796949600000
+    },
+    {
+      "id": 30,
+      "task_id": 1,
+      "position_id": 10,
+      "coin": "ETH",
+      "side": "sell",
+      "size": 0.02,
+      "price": 3210.4,
+      "fee_usdc": 0.0225,
+      "realized_pnl_usdc": 1.84,
+      "reduce_only": true,
+      "cloid": "0x00000000000000000000000000000030",
+      "oid": 987654300,
+      "mode": "paper",
+      "at_ms": 1796949300000
+    },
+    {
+      "id": 29,
+      "task_id": 1,
+      "position_id": 10,
+      "coin": "ETH",
+      "side": "buy",
+      "size": 0.02,
+      "price": 3118.4,
+      "fee_usdc": 0.0218,
+      "realized_pnl_usdc": 0,
+      "reduce_only": false,
+      "cloid": "0x00000000000000000000000000000029",
+      "oid": 987654299,
+      "mode": "paper",
+      "at_ms": 1796948400000
+    }
+  ]
+}

@@ -1,0 +1,926 @@
+/* Copyright (c) 2024-2026 ScreenerBot (screenerbot.io)
+ * SPDX-License-Identifier: BUSL-1.1 */
+
+/* ==================== Loading State Improvements ==================== */
+
+/* Table fade during loading (full loading — user-initiated actions) */
+.data-table-wrapper.is-loading .data-table tbody {
+  opacity: 0.45;
+  transition: opacity var(--transition-base);
+  pointer-events: none;
+}
+
+/* Animated loading bar on the header's bottom edge (shared by full + subtle modes).
+   A faint primary track tints the whole edge during loading while a brighter
+   gradient sweeps across on top to signal activity. */
+.data-table-wrapper.is-loading .data-table thead::after,
+.data-table-wrapper.is-loading-subtle .data-table thead::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  height: 2px;
+  background-color: var(--primary-alpha-15);
+  background-image: linear-gradient(
+    var(--to-inline-end),
+    transparent 0%,
+    var(--primary-color) 30%,
+    var(--primary-color) 70%,
+    transparent 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 200% 100%;
+  animation: dt-loading-slide 1.2s ease-in-out infinite;
+  z-index: 10;
+  pointer-events: none;
+}
+
+@keyframes dt-loading-slide {
+  0% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+/* Column sorting indicator - spinner on sorted column */
+.data-table thead th.is-sorting .dt-sort-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.data-table thead th.is-sorting .dt-sort-icon::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-inline-end: 2px;
+  border: 2px solid var(--primary-color);
+  border-top-color: transparent;
+  border-radius: var(--radius-full);
+  animation: spin 0.6s linear infinite;
+}
+
+/* Column toggle */
+.dt-column-toggle {
+  position: relative;
+}
+
+/* Fixed header container — sits above the scroll container, never scrolls vertically.
+   overflow: hidden clips the header table when the body scrolls horizontally (synced via JS). */
+.data-table-header-container {
+  flex-shrink: 0;
+  overflow: hidden;
+  position: relative; /* for loading bar ::after */
+  scrollbar-gutter: var(--scrollbar-gutter);
+}
+
+/* Scroll container — body only, scrolls both axes */
+/* The scroll area is the inline-size container of what it shows, so a state cell can
+   size its message to the visible width rather than the table's scroll width. */
+.data-table-scroll-container {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+  min-height: 0; /* Critical for flex scrolling */
+  scrollbar-gutter: var(--scrollbar-gutter);
+  container: dt-viewport / inline-size;
+}
+
+/* Scrollbar styling - uses global scrollbar-table pattern */
+/* Note: Inherits from global scrollbar system in scrollbar.css */
+
+.data-table-blocking-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  text-align: center;
+  background: var(--bg-primary);
+  z-index: 2;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.18s ease,
+    visibility 0.18s ease;
+}
+
+.data-table-blocking-state.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.data-table-blocking-state__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 560px;
+  align-items: center;
+}
+
+.data-table-blocking-state__icon {
+  font-size: 2.4rem;
+  color: var(--text-secondary);
+}
+
+.data-table-blocking-state__spinner {
+  padding: 0;
+}
+
+.data-table-blocking-state__spinner[hidden],
+.data-table-blocking-state__icon[hidden] {
+  display: none;
+}
+
+.data-table-blocking-state__title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.data-table-blocking-state__description {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+
+.data-table-blocking-state--info .data-table-blocking-state__icon {
+  color: var(--primary-color);
+}
+
+.data-table-blocking-state--warning .data-table-blocking-state__icon {
+  color: var(--warning);
+}
+
+.data-table-blocking-state--error .data-table-blocking-state__icon {
+  color: var(--badge-error);
+}
+
+/* Floating "Loading more…" indicator — pinned to the bottom of the scroll viewport
+   (sits over the body, offset from the bottom edge). Only shown during scroll-mode
+   next-page prefetches; pages mode uses the header loading bar instead. */
+.dt-scroll-loader {
+  position: absolute;
+  /* rtl-ok: centered with translateX */
+  left: 50%;
+  bottom: 16px;
+  transform: translate(-50%, 8px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--radius-xl, 12px);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md, 0 4px 16px rgb(0, 0, 0, 0.35));
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 3;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0.18s ease;
+}
+
+.dt-scroll-loader.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.dt-scroll-loader__indicator {
+  padding: 0;
+}
+
+/* Fixed height support */
+.data-table-wrapper.fixed-height {
+  height: 600px; /* Default fixed height */
+}
+
+.data-table-wrapper.fixed-height .data-table-scroll-container {
+  max-height: calc(100% - 52px); /* Subtract toolbar height */
+  overflow-y: auto;
+}
+
+/* Custom height variants */
+.data-table-wrapper.fixed-height-sm {
+  height: 400px;
+}
+
+.data-table-wrapper.fixed-height-md {
+  height: 600px;
+}
+
+.data-table-wrapper.fixed-height-lg {
+  height: 800px;
+}
+
+.data-table-wrapper.fixed-height-xl {
+  height: 1000px;
+}
+
+/* Table */
+.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+  table-layout: fixed; /* Stabilize width distribution and prevent overflow from content */
+}
+
+.data-table.compact {
+  font-size: 0.75rem;
+}
+
+.data-table.compact th {
+  padding: 8px 10px;
+  font-size: 0.6875rem;
+}
+
+.data-table.compact td {
+  padding: 6px 10px;
+}
+
+/* Table header */
+.data-table thead {
+  background: var(--bg-secondary);
+  box-shadow: 0 2px 8px rgb(0, 0, 0, 0.1);
+  position: relative; /* Required for loading bar */
+}
+
+.data-table th {
+  padding: 10px 12px;
+  text-align: start;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-secondary);
+  border-bottom: 2px solid var(--border-color);
+  background: var(--bg-secondary);
+  white-space: nowrap;
+  position: relative;
+  user-select: none;
+  transition: all var(--transition-base);
+  box-sizing: border-box; /* Make width include padding and borders */
+}
+
+.data-table th.sortable {
+  cursor: pointer;
+}
+
+.data-table th.sortable:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* A sorted column says so with two marks only: the accent label and a small arrow.
+   It keeps the header's own surface and edge, so it weighs no more than its peers. */
+.data-table th.sorted {
+  color: var(--primary-color);
+}
+
+/* The sort indicator sits beside its label, on the label's side of the cell: after a
+   start-aligned label, before an end-aligned one (column_types.css). */
+.dt-header-content {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.dt-header-label {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dt-sort-icon {
+  display: inline-flex;
+  font-size: 0.6875rem;
+  opacity: 0.4;
+  transition: opacity var(--transition-base);
+}
+
+.data-table th.sortable:hover .dt-sort-icon {
+  opacity: 0.7;
+}
+
+.data-table th.sorted .dt-sort-icon {
+  opacity: 1;
+  color: var(--primary-color);
+}
+
+.dt-header-column {
+  position: relative;
+}
+
+.dt-header-column.dt-resizing,
+.dt-header-column.dt-resizing-adjacent {
+  background: rgb(59, 130, 246, 0.12);
+  border-bottom-color: var(--primary-color);
+  box-shadow: inset 0 -2px 0 rgb(59, 130, 246, 0.35);
+  color: var(--text-primary);
+}
+
+body.dt-column-resizing,
+body.dt-column-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+.dt-column-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  cursor: grab;
+  user-select: none;
+  transition: color var(--transition-base);
+}
+
+.dt-column-drag-handle:hover {
+  color: var(--primary-color);
+}
+
+.dt-column-drag-handle:active {
+  cursor: grabbing;
+}
+
+.dt-column-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* Resize handle */
+.dt-resize-handle {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  background: transparent;
+  transition: all var(--transition-base);
+  z-index: 2;
+}
+
+.dt-resize-handle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  /* rtl-ok: centered with translateX */
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 2px;
+  height: 60%;
+  background: transparent;
+  transition: background var(--transition-base);
+}
+
+.dt-resize-handle:hover,
+.dt-resize-handle.active {
+  background: rgb(59, 130, 246, 0.1);
+}
+
+.dt-resize-handle:hover::after,
+.dt-resize-handle.active::after {
+  background: var(--primary-color);
+  box-shadow: 0 0 6px rgb(59, 130, 246, 0.6);
+}
+
+/* Table body. A row state (a boost, a pending position) tints the row by setting
+   `--dt-row-wash`, a translucent colour layered over whatever surface the row has
+   (zebra, hover), never by painting its own background: the pinned cells read the
+   same variable, so the tint covers the whole row. It is registered as a colour so a
+   tint fades in and out with the state instead of snapping, and so the arrival wash
+   of a row that just came in (`--dt-row-arrival`, data_table/row_motion.js) can fade
+   to the row's own tint. */
+@property --dt-row-wash {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+.data-table tbody tr {
+  --dt-row-wash: transparent;
+  --dt-row-arrival: color-mix(in srgb, var(--primary-color) 14%, transparent);
+
+  background-image: linear-gradient(var(--dt-row-wash), var(--dt-row-wash));
+  border-bottom: 1px solid var(--border-color);
+  transition:
+    background-color var(--transition-fast),
+    --dt-row-wash var(--transition-normal);
+  min-height: 44px;
+}
+
+.data-table.compact tbody tr {
+  min-height: 36px;
+}
+
+/* A hovered row is tinted, never lifted: a row's shadow falls on the next row, whose
+   opaque pinned cells cover it, so it stopped in a step at the pinned edge. */
+.data-table tbody tr:hover {
+  background-color: var(--bg-hover);
+}
+
+/* Selection is the user's own action and outranks any row state's tint. */
+.data-table tbody tr.selected {
+  --dt-row-wash: transparent;
+
+  background-color: rgb(59, 130, 246, 0.1);
+}
+
+.data-table tbody tr.selected:hover {
+  background-color: rgb(59, 130, 246, 0.15);
+}
+
+/* A row fading out no longer counts, so the stripes below it settle when it starts
+   leaving instead of flipping again when it is removed. */
+.data-table.zebra tbody tr:nth-child(even of :not(.dt-row-leaving)) {
+  background-color: rgb(0, 0, 0, 0.02);
+}
+
+.data-table.zebra tbody tr:nth-child(even of :not(.dt-row-leaving)):hover {
+  background-color: var(--bg-hover);
+}
+
+.data-table td {
+  padding: 8px 12px;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-color);
+  transition: color var(--transition-fast);
+  overflow-wrap: break-word;
+  max-width: none;
+  box-sizing: border-box; /* Make width include padding and borders */
+  min-height: inherit;
+  vertical-align: middle; /* Center content vertically */
+  /* Words in the UI face; numeric column types and machine values (addresses,
+     signatures) declare the data faces themselves (column_types.css). */
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1;
+}
+
+/* The last column keeps a wider end gutter than the gaps between columns, so an
+   end-aligned value never reads as touching the table's edge or the scrollbar.
+   Auto-sizing measures the cell's scroll width, which includes this padding. */
+.data-table :is(th, td):last-child {
+  padding-inline-end: 20px;
+}
+
+/* An actions cell forces its own padding; as the last column it keeps the same end
+   gutter, so its buttons end where the header label does. */
+.data-table td.dt-actions-cell:last-child {
+  padding-inline-end: 20px !important;
+}
+
+/* Uniform row height mode */
+
+/* The default line count lives on the table: a custom property that references
+   itself is invalid, and the inline `--dt-row-lines` a table sets still wins. */
+.data-table.uniform-rows {
+  --dt-row-lines: 2;
+}
+
+.data-table.uniform-rows tbody tr {
+  /* Row height = line-height * lines + vertical padding (approx) */
+  --dt-row-line-height: var(--line-height-dense);
+  --dt-row-padding-y: 16px; /* td padding top + bottom */
+  --dt-row-content-height: calc(var(--dt-row-line-height) * 1em * var(--dt-row-lines));
+  --dt-row-total-height: calc(var(--dt-row-content-height) + var(--dt-row-padding-y));
+}
+
+.data-table.compact.uniform-rows tbody tr {
+  --dt-row-padding-y: 12px; /* compact td padding top + bottom */
+}
+
+/* `:where` keeps the state-cell exclusion from outranking the pinned-column rule. */
+.data-table.uniform-rows td:where(:not(.dt-state-cell)) {
+  /* Enforce fixed height on td (more reliable than tr height) */
+  height: var(--dt-row-total-height);
+  max-height: var(--dt-row-total-height);
+  line-height: var(--dt-row-line-height);
+  overflow: hidden;
+  position: relative;
+}
+
+.data-table.uniform-rows td .dt-cell-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  line-clamp: var(--dt-row-lines);
+  -webkit-line-clamp: var(--dt-row-lines);
+  overflow: hidden;
+  white-space: normal;
+}
+
+/* A cell's lone block (a component, the row actions) is capped at the row's content
+   height: a table cell grows with its content whatever its own height says, so the cap
+   is what keeps every row one height. The cap never clips. The cell clips at its padding
+   box, and that padding is where a control's hover lift, shadow and focus ring paint; a
+   clip at the content edge cuts a row button's top border as it lifts. Only text clips
+   tighter, inside `.dt-cell-clamp`. */
+.data-table.uniform-rows td:where(:not(.dt-state-cell)) > div:first-child:last-child {
+  max-height: var(--dt-row-content-height);
+}
+
+/* Text wrapping support */
+.data-table td.wrap-text {
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.5;
+}
+
+.data-table td.wrap-text code {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.data-table td.no-wrap {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Long-text / many-badge cells: clamp to a fixed number of lines so a single
+   verbose value (blacklist reasons, service dependencies, rejection reasons)
+   never blows up the row height. The full value is revealed on hover through
+   the global tooltip (core/tooltip.js) via data-tooltip on the same element.
+   Line count is overridable per cell with --dt-longtext-lines. */
+.data-table td .dt-longtext {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  line-clamp: var(--dt-longtext-lines, 2);
+  -webkit-line-clamp: var(--dt-longtext-lines, 2);
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: help;
+}
+
+/* Badge rows inside a clamped cell keep their inline spacing while clamping. */
+.data-table td .dt-longtext > * {
+  vertical-align: middle;
+}
+
+.data-table td .mono-text {
+  font-family: var(--font-mono);
+  word-break: break-all;
+  display: inline;
+}
+
+.data-table td a.mono-text {
+  color: var(--link-color);
+  text-decoration: none;
+}
+
+.data-table td a.mono-text:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
+}
+
+/* Drag and Drop Headers */
+.dt-header-column[draggable="true"] {
+  cursor: grab;
+}
+
+.dt-header-column[draggable="true"]:active {
+  cursor: grabbing;
+}
+
+.dt-header-column.is-dragging {
+  opacity: 0.4;
+  background: var(--bg-card-hover);
+}
+
+.dt-header-column.is-drag-over {
+  border-inline-start: 2px solid var(--primary-color);
+  background: var(--bg-card-hover);
+}
+
+/* ==================== State Cells (Loading & Empty) ==================== */
+
+/* Loading, error and empty states are sentences, so they leave the cell's data face.
+   A state is the whole body, not a row: the table fills its scroll area so the message
+   sits in the middle of it, and no row rule is drawn under it across the page. */
+.data-table:has(> tbody > tr > td.dt-state-cell) {
+  height: 100%;
+}
+
+.data-table tbody tr:has(> td.dt-state-cell) {
+  border-bottom: 0;
+}
+
+/* The cell spans every column, so it is as wide as the table. Its message is pinned to
+   the visible start edge and as wide as the visible area, so it stays centred in what
+   the user sees however wide the table scrolls. The cell does not clip, or it would
+   become the message's scroll container and the pin would follow the table. */
+.data-table td.dt-state-cell {
+  text-align: center;
+  padding: 64px 0;
+  overflow: visible;
+  border-bottom: 0;
+  background: transparent;
+}
+
+.data-table td.dt-state-cell > * {
+  position: sticky;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  inline-size: 100cqi;
+  padding-inline: 32px;
+}
+
+/* The cell carries the vertical space; the state view inside it adds none. */
+.data-table td.dt-state-cell > .state-view {
+  padding-block: 0;
+}
+
+/* Loading state */
+.data-table tbody tr.loading td {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* The toolbar collapses against its OWN inline size (container queries in
+   table_toolbar.css), not the viewport — never add viewport rules for it here. */
+@media (width <= 768px) {
+  .data-table {
+    font-size: 0.8125rem;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 8px 12px;
+  }
+}
+
+/* Dark theme support */
+[data-theme="dark"] .data-table-wrapper {
+  background: var(--bg-primary);
+}
+
+[data-theme="dark"] .data-table-toolbar {
+  background: var(--bg-secondary);
+  border-bottom-color: var(--border-color);
+}
+
+/* ==================== Reduced Motion ==================== */
+@media (prefers-reduced-motion: reduce) {
+  .data-table-wrapper.is-loading .data-table thead::after,
+  .data-table-wrapper.is-loading-subtle .data-table thead::after {
+    animation: none;
+  }
+
+  .data-table thead th.is-sorting .dt-sort-icon::before {
+    animation: none;
+  }
+}
+
+/* ==================== Row motion ====================
+ * Rows of a live change enter, leave and slide through the Web Animations API
+ * (data_table/row_motion.js). A leaving row fades where it stands and then closes
+ * its gap; until it is removed it takes no pointer events, so a click passes to the
+ * row the viewer sees.
+ */
+.data-table tbody tr.dt-row-leaving {
+  pointer-events: none;
+}
+
+/* ==================== Floating / Pinned-Left Columns ====================
+ * Columns flagged `floating: true` are pinned to the left edge so they stay
+ * visible while the rest of the table scrolls horizontally underneath them.
+ * The DataTable core sets cumulative left offsets as custom properties on the
+ * wrapper (`--dt-pin-left-0 … --dt-pin-left-3`) and tags each pinned cell with
+ * `dt-col-sticky` + `data-sticky-index="N"`; the last pinned cell additionally
+ * gets `dt-col-sticky-last` for the depth shadow. Backgrounds must stay opaque
+ * so non-sticky cells slide cleanly beneath them.
+ */
+.data-table th.dt-col-sticky,
+.data-table td.dt-col-sticky {
+  /* Width of the pinned edge drawn past the last pinned cell. */
+  --dt-pin-edge: 14px;
+
+  position: sticky;
+  inset-inline-start: var(--dt-pin-left-0, 0);
+  z-index: 3;
+
+  /* `left`/`width` MUST update instantly — they track the scroll sync and a live
+     column resize. The base `.data-table th` rule sets `transition: all`, which
+     would animate `left`/`width` and make the pinned HEADER cells ease/lag behind
+     the body (whose td only transitions `color`) while a pinned column is resized.
+     Restrict pinned cells to paint-only transitions so position has zero lag. */
+  transition-property: background-color, color;
+}
+
+.data-table th.dt-col-sticky[data-sticky-index="1"],
+.data-table td.dt-col-sticky[data-sticky-index="1"] {
+  inset-inline-start: var(--dt-pin-left-1, 0);
+}
+
+.data-table th.dt-col-sticky[data-sticky-index="2"],
+.data-table td.dt-col-sticky[data-sticky-index="2"] {
+  inset-inline-start: var(--dt-pin-left-2, 0);
+}
+
+.data-table th.dt-col-sticky[data-sticky-index="3"],
+.data-table td.dt-col-sticky[data-sticky-index="3"] {
+  inset-inline-start: var(--dt-pin-left-3, 0);
+}
+
+/* Header sticky cells must sit above body sticky cells AND above non-sticky
+   header cells so nothing bleeds through during scroll. Keep the opaque header
+   surface so scrolled body cells hide behind them. */
+.data-table thead th.dt-col-sticky {
+  --dt-sticky-surface: var(--bg-secondary);
+
+  z-index: 6;
+  background: var(--dt-sticky-surface);
+}
+
+/* Opaque body backgrounds. Every row surface (zebra, hover, selection) sets
+   `--dt-sticky-surface`, an opaque colour, and the pinned cell paints it with the
+   row's `--dt-row-wash` on top; the edge fade below reads the same two values, so
+   scrolled cells hide behind the pinned group and a row tint spans the whole row.
+   Translucency here would let the columns scrolling beneath show through. */
+.data-table td.dt-col-sticky {
+  --dt-sticky-surface: var(--bg-primary);
+
+  background: linear-gradient(var(--dt-row-wash), var(--dt-row-wash)) var(--dt-sticky-surface);
+}
+
+/* Zebra even rows: the zebra overlay (matches `.data-table.zebra tbody
+   tr:nth-child(even)` above) mixed into the base surface. */
+.data-table.zebra tbody tr:nth-child(even of :not(.dt-row-leaving)) td.dt-col-sticky {
+  --dt-sticky-surface: color-mix(in srgb, rgb(0, 0, 0) 2%, var(--bg-primary));
+}
+
+.data-table tbody tr:hover td.dt-col-sticky,
+.data-table.zebra tbody tr:nth-child(even of :not(.dt-row-leaving)):hover td.dt-col-sticky {
+  --dt-sticky-surface: var(--bg-hover, var(--bg-card-hover));
+}
+
+.data-table tbody tr.selected td.dt-col-sticky {
+  --dt-sticky-surface: color-mix(in srgb, var(--info-color) 10%, var(--bg-primary));
+}
+
+.data-table tbody tr.selected:hover td.dt-col-sticky {
+  --dt-sticky-surface: color-mix(in srgb, var(--info-color) 15%, var(--bg-primary));
+}
+
+/* A column partly scrolled under the pinned columns shows no content: the sliver
+   past the pinned edge would otherwise carry cut-off glyph ends. The table sets
+   the class from its column widths on scroll (`_maskColumnsUnderPin`). */
+.data-table :is(td, th).dt-col-under {
+  color: transparent;
+  transition: none;
+}
+
+.data-table :is(td, th).dt-col-under * {
+  visibility: hidden;
+}
+
+/* Pinned edge, shown once the table has scrolled horizontally. It starts as the
+   row's own opaque surface and fades out, so a glyph of a cell scrolled beneath the
+   pinned group never peeks out as a sliver beside it, then carries the depth shadow. */
+.data-table th.dt-col-sticky-last::after,
+.data-table td.dt-col-sticky-last::after {
+  --dt-pin-shadow: rgb(0, 0, 0, 0.18);
+
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  bottom: 0;
+  width: var(--dt-pin-edge);
+  transform: translateX(calc(var(--dir-sign) * 100%));
+  background:
+    linear-gradient(var(--to-inline-end), var(--dt-pin-shadow), transparent),
+    linear-gradient(var(--to-inline-end), var(--dt-row-wash, transparent) 40%, transparent),
+    linear-gradient(var(--to-inline-end), var(--dt-sticky-surface) 40%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-base);
+}
+
+.data-table-wrapper.is-pinned-scrolled .data-table th.dt-col-sticky-last::after,
+.data-table-wrapper.is-pinned-scrolled .data-table td.dt-col-sticky-last::after {
+  opacity: 1;
+}
+
+/* A uniform-height cell clips its content, and the pinned edge is drawn just past the
+   cell: the body's last pinned cell clips with a margin as wide as the edge, so the
+   edge shows on every row and not only in the header. */
+.data-table.uniform-rows td.dt-col-sticky-last {
+  overflow: clip;
+  overflow-clip-margin: var(--dt-pin-edge);
+}
+
+/* Freshly pinned highlight — quick slide-in + accent flash. */
+.data-table th.dt-col-justpinned,
+.data-table td.dt-col-justpinned {
+  animation: dt-col-justpinned-kf 0.35s ease both;
+}
+
+@keyframes dt-col-justpinned-kf {
+  0% {
+    transform: translateX(calc(var(--dir-sign) * -6px));
+    box-shadow: inset 0 0 0 9999px rgb(59, 130, 246, 0.12);
+  }
+
+  100% {
+    transform: translateX(0);
+    box-shadow: inset 0 0 0 9999px rgb(59, 130, 246, 0);
+  }
+}
+
+/* Dark theme — deeper edge shadow for the pinned group. */
+[data-theme="dark"] .data-table td.dt-col-sticky-last::after,
+[data-theme="dark"] .data-table th.dt-col-sticky-last::after {
+  --dt-pin-shadow: rgb(0, 0, 0, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .data-table th.dt-col-justpinned,
+  .data-table td.dt-col-justpinned {
+    animation: none;
+  }
+
+  .data-table th.dt-col-sticky-last::after,
+  .data-table td.dt-col-sticky-last::after {
+    transition: none;
+  }
+}
+
+/* ==================== Header Right-Click Column Menu ====================
+ * The one menu look from floating.css, shown on right-click of a column header
+ * with pin/unpin and hide. Appended to document.body and positioned at the cursor
+ * by the DataTable, which adds `.open` on the next frame for the entry slide.
+ */
+.dt-col-menu {
+  position: fixed;
+  z-index: var(--z-menu-portal);
+  min-width: 172px;
+  padding-block: var(--menu-padding-block);
+  background: var(--menu-bg);
+  border: 1px solid var(--menu-border);
+  border-radius: var(--menu-radius);
+  box-shadow: var(--menu-shadow);
+  opacity: 0;
+  transform: var(--menu-enter);
+  transform-origin: top;
+  transition: var(--menu-transition);
+}
+
+.dt-col-menu.open {
+  opacity: 1;
+  transform: none;
+}
+
+.dt-col-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--menu-item-gap);
+  width: 100%;
+  min-height: var(--menu-item-min-height);
+  padding: var(--menu-item-padding);
+  font-size: var(--menu-item-font-size);
+  font-weight: 500;
+  color: var(--text-primary);
+  text-align: start;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.dt-col-menu-item:hover,
+.dt-col-menu-item:focus-visible {
+  background: var(--menu-item-hover-bg);
+}
+
+.dt-col-menu-icon {
+  font-size: var(--menu-item-icon-size);
+  color: var(--menu-item-icon-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dt-col-menu {
+    transition: none;
+  }
+}
